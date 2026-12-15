@@ -1,0 +1,311 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private player account metadata including email PII and RBAC role.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "avatar": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["player", "admin"]
+        },
+        "suspended": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "suspended", "createdAt", "updatedAt"]
+    },
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Player campaign progress, coin balance, unlocked weapons, upgrades, and Khmer hero customization.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "coins": {
+          "type": "number"
+        },
+        "bestScore": {
+          "type": "number"
+        },
+        "currentMission": {
+          "type": "number"
+        },
+        "completedMissions": {
+          "type": "array"
+        },
+        "unlockedWeapons": {
+          "type": "array"
+        },
+        "weaponLevels": {
+          "type": "object"
+        },
+        "unlockedOutfits": {
+          "type": "array"
+        },
+        "equippedOutfit": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "equippedHair": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "equippedWeaponSkin": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "totalKills": {
+          "type": "number"
+        },
+        "villagersRescued": {
+          "type": "number"
+        },
+        "gamesPlayed": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "coins",
+        "bestScore",
+        "currentMission",
+        "completedMissions",
+        "unlockedWeapons",
+        "weaponLevels",
+        "unlockedOutfits",
+        "equippedOutfit",
+        "equippedHair",
+        "equippedWeaponSkin",
+        "totalKills",
+        "villagersRescued",
+        "gamesPlayed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public mission score record without PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "score": {
+          "type": "number"
+        },
+        "missionId": {
+          "type": "number"
+        },
+        "missionName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "kills": {
+          "type": "number"
+        },
+        "villagersRescued": {
+          "type": "number"
+        },
+        "clearTimeSec": {
+          "type": "number"
+        },
+        "outfitId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "flagged": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "score",
+        "missionId",
+        "missionName",
+        "kills",
+        "villagersRescued",
+        "clearTimeSec",
+        "outfitId",
+        "isPublic",
+        "flagged",
+        "createdAt"
+      ]
+    },
+    "GameConfig": {
+      "title": "GameConfig",
+      "description": "Global admin-controlled gameplay parameters.",
+      "type": "object",
+      "properties": {
+        "difficultyMultiplier": {
+          "type": "number"
+        },
+        "startingCoins": {
+          "type": "number"
+        },
+        "heroMaxHp": {
+          "type": "number"
+        },
+        "startingGrenades": {
+          "type": "number"
+        },
+        "weaponDamageScale": {
+          "type": "number"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "difficultyMultiplier",
+        "startingCoins",
+        "heroMaxHp",
+        "startingGrenades",
+        "weaponDamageScale",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Game news and event banners managed by admins.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "body", "active", "authorUid", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin role assignment document keyed by UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account records with PII isolated to owner and admins."
+    },
+    "/player_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Player campaign progress, coin balance, unlocked weapons, and Khmer hero customization."
+    },
+    "/leaderboard/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public mission leaderboard scores without PII."
+    },
+    "/game_config/{configId}": {
+      "schema": { "$ref": "#/entities/GameConfig" },
+      "description": "Global admin-managed gameplay tuning parameters."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Admin-published game announcements."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role lookup documents."
+    }
+  }
+}

@@ -1,0 +1,291 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'loymedia7@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints (Anti-Update-Gap) ---
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'suspended', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'avatar', 'role', 'suspended', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.email is string && data.email.size() >= 1 && data.email.size() <= 160
+        && (!('avatar' in data) || (data.avatar is string && data.avatar.size() <= 200))
+        && data.role in ['player', 'admin']
+        && data.suspended is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWeaponLevels(levels) {
+      return levels is map
+        && levels.keys().hasOnly(['pistol', 'rifle', 'shotgun', 'mg', 'rocket'])
+        && levels.keys().hasAll(['pistol', 'rifle', 'shotgun', 'mg', 'rocket'])
+        && levels.pistol is int && levels.pistol >= 1 && levels.pistol <= 5
+        && levels.rifle is int && levels.rifle >= 1 && levels.rifle <= 5
+        && levels.shotgun is int && levels.shotgun >= 1 && levels.shotgun <= 5
+        && levels.mg is int && levels.mg >= 1 && levels.mg <= 5
+        && levels.rocket is int && levels.rocket >= 1 && levels.rocket <= 5;
+    }
+
+    function isValidPlayerProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'coins', 'bestScore', 'currentMission',
+          'completedMissions', 'unlockedWeapons', 'weaponLevels',
+          'unlockedOutfits', 'equippedOutfit', 'equippedHair',
+          'equippedWeaponSkin', 'totalKills', 'villagersRescued',
+          'gamesPlayed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'coins', 'bestScore', 'currentMission',
+          'completedMissions', 'unlockedWeapons', 'weaponLevels',
+          'unlockedOutfits', 'equippedOutfit', 'equippedHair',
+          'equippedWeaponSkin', 'totalKills', 'villagersRescued',
+          'gamesPlayed', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.coins is int && data.coins >= 0 && data.coins <= 10000000
+        && data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 100000000
+        && data.currentMission is int && data.currentMission >= 1 && data.currentMission <= 5
+        && data.completedMissions is list && data.completedMissions.size() <= 5
+        && (data.completedMissions.size() == 0 || data.completedMissions[0] is int)
+        && data.unlockedWeapons is list && data.unlockedWeapons.size() >= 1 && data.unlockedWeapons.size() <= 6
+        && data.unlockedWeapons.hasOnly(['pistol', 'rifle', 'shotgun', 'mg', 'rocket'])
+        && isValidWeaponLevels(data.weaponLevels)
+        && data.unlockedOutfits is list && data.unlockedOutfits.size() >= 1 && data.unlockedOutfits.size() <= 6
+        && data.unlockedOutfits.hasOnly(['ranger', 'angkor', 'mekong', 'lotus'])
+        && data.equippedOutfit is string && data.equippedOutfit.size() <= 40 && data.equippedOutfit in ['ranger', 'angkor', 'mekong', 'lotus']
+        && data.equippedHair is string && data.equippedHair.size() <= 40 && data.equippedHair in ['krama', 'boonie', 'crew']
+        && data.equippedWeaponSkin is string && data.equippedWeaponSkin.size() <= 40 && data.equippedWeaponSkin in ['tactical', 'gold_angkor', 'jade_jungle']
+        && data.totalKills is int && data.totalKills >= 0 && data.totalKills <= 1000000
+        && data.villagersRescued is int && data.villagersRescued >= 0 && data.villagersRescued <= 100000
+        && data.gamesPlayed is int && data.gamesPlayed >= 0 && data.gamesPlayed <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'score', 'missionId', 'missionName',
+          'kills', 'villagersRescued', 'clearTimeSec', 'outfitId',
+          'isPublic', 'flagged', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'score', 'missionId', 'missionName',
+          'kills', 'villagersRescued', 'clearTimeSec', 'outfitId',
+          'isPublic', 'flagged', 'createdAt'
+        ])
+        && data.uid is string && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.score is int && data.score >= 0 && data.score <= 100000000
+        && data.missionId is int && data.missionId >= 1 && data.missionId <= 5
+        && data.missionName is string && data.missionName.size() >= 1 && data.missionName.size() <= 60
+        && data.kills is int && data.kills >= 0 && data.kills <= 10000
+        && data.villagersRescued is int && data.villagersRescued >= 0 && data.villagersRescued <= 100
+        && data.clearTimeSec is int && data.clearTimeSec >= 1 && data.clearTimeSec <= 7200
+        && data.outfitId is string && data.outfitId.size() <= 40 && data.outfitId in ['ranger', 'angkor', 'mekong', 'lotus']
+        && data.isPublic is bool && data.isPublic == true
+        && data.flagged is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidGameConfig(data) {
+      return data.keys().hasAll([
+          'difficultyMultiplier', 'startingCoins', 'heroMaxHp',
+          'startingGrenades', 'weaponDamageScale', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'difficultyMultiplier', 'startingCoins', 'heroMaxHp',
+          'startingGrenades', 'weaponDamageScale', 'updatedBy', 'updatedAt'
+        ])
+        && data.difficultyMultiplier is number && data.difficultyMultiplier >= 0.5 && data.difficultyMultiplier <= 3.0
+        && data.startingCoins is int && data.startingCoins >= 0 && data.startingCoins <= 10000
+        && data.heroMaxHp is int && data.heroMaxHp >= 50 && data.heroMaxHp <= 500
+        && data.startingGrenades is int && data.startingGrenades >= 1 && data.startingGrenades <= 20
+        && data.weaponDamageScale is number && data.weaponDamageScale >= 0.5 && data.weaponDamageScale <= 3.0
+        && data.updatedBy is string && data.updatedBy.size() <= 128 && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['title', 'body', 'active', 'authorUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'body', 'active', 'authorUid', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 500
+        && data.active is bool
+        && data.authorUid is string && data.authorUid.size() <= 128 && isValidId(data.authorUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, adminUid) {
+      return data.keys().hasAll(['uid', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'grantedAt'])
+        && data.uid is string && data.uid == adminUid && isValidId(data.uid)
+        && data.grantedAt is timestamp;
+    }
+
+    // --- Collection: users (PII Isolated) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().role == 'player'
+        && incoming().suspended == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatar', 'role', 'suspended', 'updatedAt'])) ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatar', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // --- Collection: player_profiles ---
+    match /player_profiles/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidPlayerProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidPlayerProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'coins', 'bestScore', 'currentMission', 'completedMissions',
+            'unlockedWeapons', 'weaponLevels', 'unlockedOutfits', 'equippedOutfit',
+            'equippedHair', 'equippedWeaponSkin', 'totalKills', 'villagersRescued',
+            'gamesPlayed', 'updatedAt'
+          ])) ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'coins', 'bestScore', 'currentMission', 'completedMissions',
+            'unlockedWeapons', 'weaponLevels', 'unlockedOutfits', 'equippedOutfit',
+            'equippedHair', 'equippedWeaponSkin', 'totalKills', 'villagersRescued',
+            'gamesPlayed', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // --- Collection: leaderboard (Public Read, Verified Owner Create, Admin Moderation) ---
+    match /leaderboard/{entryId} {
+      allow get: if isValidId(entryId) && (existing().isPublic == true || isAdmin());
+      allow list: if resource.data.isPublic == true || isAdmin();
+      allow create: if isVerified()
+        && isValidId(entryId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().flagged == false
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(entryId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['flagged', 'isPublic']);
+      allow delete: if isValidId(entryId) && isAdmin();
+    }
+
+    // --- Collection: game_config (Public Read, Admin Write) ---
+    match /game_config/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && isValidId(configId)
+        && isValidGameConfig(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    // --- Collection: announcements (Public Active Read, Admin Manage) ---
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId) && (existing().active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'active', 'updatedAt']);
+      allow delete: if isValidId(announcementId) && isAdmin();
+    }
+
+    // --- Collection: admins (Trusted Role Lookup) ---
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming(), adminUid)
+        && incoming().grantedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming(), adminUid)
+        && incoming().uid == existing().uid
+        && incoming().grantedAt == existing().grantedAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([]);
+      allow delete: if isValidId(adminUid) && isAdmin();
+    }
+  }
+}

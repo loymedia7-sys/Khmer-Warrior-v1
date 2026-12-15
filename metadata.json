@@ -1,0 +1,8 @@
+{
+  "name": "Khmer Warrior",
+  "description": "Original Cambodian-inspired 2D side-scrolling run-and-gun action shooting game with an animated Khmer soldier, 5 Cambodian missions, boss battles, weapons, mobile touch controls, cloud saves, and admin console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

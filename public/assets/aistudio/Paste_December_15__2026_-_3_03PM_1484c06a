@@ -1,0 +1,969 @@
+# **KHMER WARRIOR 🇰🇭 — Complete Game Development Plan**
+
+We're going to build a complete browser-based 2D shooting game inspired by classic games like Rambo Hit, with an original Khmer hero, Cambodian environments, missions, weapons, enemies, and boss battles.
+
+[Strike Force: Action Platformer | Play the Game for Free on PacoGames](https://images.openai.com/static-rsc-4/0qOD_zjUmghXfMm66O32pqU0pfBeP-wmvNwz0SbQcUbS4XKLbhW7ZRTlLQ7Il1Uae3gNIiKZbtPMTxxx4gZ_fwTl6ZWxiKffBymONq6TGNcL4pzXdOIEHJv99bnRMFrnY1NtQ0sdPJOD87O45lPsvZWSpS3n555HnZU8tbqliPc?purpose=inline)
+
+[pacogames.com](https://www.pacogames.com/action/strike-force-action-platformer?utm_source=chatgpt.com)
+
+Web game
+
+PC + Mobile
+
+Responsive controls
+
+**Project name:** KHMER WARRIOR
+
+**Genre:** 2D side-scrolling action shooting
+
+**Hero:** Original Modern Khmer Soldier
+
+**Target:** Desktop browsers, Android browsers, iPhone browsers and installable PWA.
+
+The important thing is to build this as a real playable game, not just a website that looks like a game. The game engine, character animations, collision detection, physics, enemy AI, weapons, sound, saving and level progression must all work.
+
+## **1. Complete game vision**
+
+[Strike Force: Action Platformer | Play the Game for Free on PacoGames](https://images.openai.com/static-rsc-4/0qOD_zjUmghXfMm66O32pqU0pfBeP-wmvNwz0SbQcUbS4XKLbhW7ZRTlLQ7Il1Uae3gNIiKZbtPMTxxx4gZ_fwTl6ZWxiKffBymONq6TGNcL4pzXdOIEHJv99bnRMFrnY1NtQ0sdPJOD87O45lPsvZWSpS3n555HnZU8tbqliPc?purpose=inline)
+
+[Metal Shooter İndir - Ücretsiz Oyun İndir ve Oyna! - Tamindir](https://images.openai.com/static-rsc-4/jX8yu7HUQMrkZ_w-HfWJ9q-L6kPD5I14zTAo9s85ifiHsE23WxsPQbpNUJheIdaKXcd_z62kYYk6lMmS2fRHm8ZC5k1S2oO1rk5fxDCkYFfQpv_J25MUE80oAA_WbUy6tKPJIf9qMu-hkbcPxc8kEWZZILQ_01zg3gaje4oexOM?purpose=inline)
+
+[Metal Soldiers 3D on Steam](https://images.openai.com/static-rsc-4/YtlLcXqYb1JtXeniZAXuTX2i65kyQrLk3MrkiI62n8n8FW0JPz2g6w8__BRO2s-MiEHymnM4E-7BWlAxCOJp_Cm6Rf6qy_uxXpiJAD8pNt_S_WTZDdJCDifExaPLC_hJVOj1oWR2QMM-exnMmnAQfjkJJznGvlGg8JS0fh_OXvk?purpose=inline)
+
+16
+
+The game will have five main systems:
+
+| System      | Features                            |
+| ----------- | ----------------------------------- |
+| Gameplay    | Run, jump, shoot, crouch, dodge     |
+| Combat      | Guns, grenades, enemies, bosses     |
+| World       | Jungle, village, mountains, temples |
+| Progression | Missions, levels, rewards, upgrades |
+| Platform    | PC keyboard, mobile touch controls  |
+
+## **2. Game storyline and world**
+
+The story will be fictional and inspired by Cambodian culture.
+
+**Story:**
+
+A mysterious enemy force threatens several fictional Cambodian regions. A brave Khmer soldier is assigned to protect villages, rescue civilians and recover important items.
+
+The player progresses through different missions, facing increasingly difficult enemies and powerful bosses.
+
+[Chat, roleplay, and learn more about Dani on Spellbound](https://images.openai.com/static-rsc-4/_EQI2N5VfHvqwRENsJ6PcC6z7l1VSATZ9trpbp2dzstzUyz2Uaqvdn26VKeSoflhjWgG5Snvvp8MsgPBbo65mSD-0lljNXJFX4cJk0MrUmw3zhqhdRGAL1pujlJ2jtayku6aH16nkF_7MoXoLuU8yd2kkOtmGWvhYLFwpLBm_ZU?purpose=inline)
+
+**Mission 01 — Jungle Rescue**
+
+Learn movement and shooting. Rescue villagers and defeat the first enemy squad.
+
+[Celebrating how families kept children going through COVID | UNICEF Cambodia](https://images.openai.com/static-rsc-4/hUPVJ8ToFm1WEXBrKiZefcqZdDDsTlV4hFJSVLevL3LdHtRaqxrbDpe12ndPvrm3weUBcMxHPrLxyIUSjTeS5al2lJsN1l2ZdTBEDd4Ql7rCUHwBKYEQkuA7Gz9EclkuIqKngD5w8RQToO8mtVFfxfz9982Eb4ehYOvaMr66VfQ?purpose=inline)
+
+**Mission 02 — Village Defense**
+
+Defend a village, protect civilians and survive enemy waves.
+
+[A close up of a building with a pathway in front of it - SeaArt AI](https://images.openai.com/static-rsc-4/VlKSe7crgGtxjcD8CrllCTVFANBXZ0zOtLCU-ph3_3oPepsBqP6tqYsTN13os0-O5gFmyFj2rhFNE-qLuTbYxkyx36NwHWOESB2mmTHrcTkhL3vbB4ArKEBq0XzY7-dCprXMBxwU7EhRSct5jNfG7CjYUDbul0ymyeU6Y1uvMRM?purpose=inline)
+
+**Mission 03 — Lost Temple**
+
+Explore ancient temple ruins, traps and underground passages.
+
+[6 Retro 2D Indies for Switch · Metroidvanias, puzzles, and arcade action](https://images.openai.com/static-rsc-4/Fb5nVfJutYklM_BuuZ13qpui_xtwOgl8Jwb3D8amOoZQoeLkZOIqfjF3HdHeMy3XDljbxKRERXMSCl_HGUnx2Kk04ki6Qevv4qNCwJ3BEzx-tDeDmAVO-l1garCYnt3g6MzcpqskZ1J2ww07ZOK2BpNMmhGuOK6ALRgB6DoWzTE?purpose=inline)
+
+**Mission 04 — Mountain Base**
+
+Infiltrate an enemy base and fight armored vehicles.
+
+[Steam Community :: Guide :: Intrusion 2 Final Boss Chaos](https://images.openai.com/static-rsc-4/vWvxcft8gtODkoRBENQ9jXEQAyukF1WEXmZB59icaLPFWGE_xQivq3ZjpcDNjq30yZ9q3alpaNiDiGiytqsOwVzFu5x9nWx7kLzJhGlU6hPCqEcHB-5_XYWd4f3xgjgxRqcI0SWpiisUOi4HA7PYIR3JSfy3eMxEd2uXPCANkuE?purpose=inline)
+
+**Mission 05 — Final Battle**
+
+Face the final boss and complete the campaign.
+
+## **3. Hero and character system**
+
+[AI Sprite Sheet  Generator | Easy-Peasy.AI](https://images.openai.com/static-rsc-4/gPDnis-Dz54bGyZQWXIPNs7HjChveZVDGeV2GJhiQD8QrUNHS0hMXw6eYy7NK5QwcUsTDcyDrTGqeBeng-ic6B6qVSJX002JpmO2BJ6utHrnKdJnFm8n8o82UwUceUuwtsog-aJMxeVKOsKa-PvPvNJOiRiYFYasD9FC9Iyx2BA?purpose=inline)
+
+[Draw 2d game art military character design by Trisyshera | Fiverr](https://images.openai.com/static-rsc-4/0xSadf8nmsrZNWWINzP5wHLyCa5L3ByLkkWpW57_wg4Aaxl-agA29qsekMj_ik_2JZczvKLckC9ZXiJgckQusQ7qNKtEQPnVoV3toA74E2aE-tM5OeM36Uos8LeXZnql4oArGgQxCNHSOZZcZ0r41A_7k3xYat9fVmULT1KDDs4?purpose=inline)
+
+[Free Soldier Sprite Sheets Pixel Art :: Behance](https://images.openai.com/static-rsc-4/AN8aFF-s1K8QGpTLpHBCKyulVi_M6FB7yaw35NdZ5tY7375Y1lX9HtfXoSm2PsMBHTyOdbslE2StppzPc3pWu5Lb8ktIg7Lir8W5RKcbqZ8FNfVPoCtlhbNp77LFS31h82Z9jG7P1kaDSNwtyIO2_tDUKb-ddaG_sajiZ1nWKmM?purpose=inline)
+
+11
+
+The hero needs a complete animation system, not a single static picture.
+
+Required animations:
+
+- Idle — standing and breathing.
+- Run — smooth running cycle.
+- Jump — takeoff, airborne and landing.
+- Shoot — pistol, rifle and heavy weapon.
+- Crouch — crouching and shooting.
+- Hurt — taking damage.
+- Death — falling animation.
+- Grenade — throwing animation.
+- Victory — winning pose.
+
+**Character customization**
+
+- Different uniforms and outfits.
+- Different hairstyles.
+- Weapon skins.
+- Character upgrades.
+- Unlockable Khmer-inspired outfits.
+
+All character animations must maintain the same character appearance, proportions and equipment.
+
+## **4. Weapons and enemies**
+
+[Assault Rifle PNG:  Military Weapon Clipart, Game Asset,  Cartoon Gun Graphics - Png Aura](https://images.openai.com/static-rsc-4/HbWMYIKJlPevnWMgqvXTKOK4w-Tg3tu9Hq4u_CMPpuVVCpeB7fZlAdAv3FdR-WT4duvow6aegAurnGifmhvYODzbvjEOHefQD8QievRf1-gs80MJgeJVzwN10kq1Ho3DkEfNunrq01Hlc04dUk4Vns15R9HwbGpDi4JWCuifP64?purpose=inline)
+
+**Assault Rifle**
+
+Standard weapon
+
+[Flat Gun Weapon Pistol Vector Illustration](https://images.openai.com/static-rsc-4/NLJIqKsipYBLOlhPwhoQODyeTdFuVisro5EsJRaju98xjpTPgT1H5jihXot9wnRBHFzugfcuZ9Lc4DEvX0ui3_asVGO0fi89o_MK6ttRKcfO4rHflx8MT2huO-7XcB6yepjTkpRXdO1tAlPMD-G2GqzIaE0L33ya0msYG7cgVbfPgR1JNPHVoXDAEwWpMmUJ?purpose=inline)
+
+**Pistol**
+
+Fast secondary weapon
+
+[Rocket Launcher, Military Combat Army Weapon Object Flat Style Vector Illustration](https://images.openai.com/static-rsc-4/ZKvWJ7jIELQDNDJmjT0dR0mbvHeDQFzgacb_1IJGI089qj5X-6BSi6EBxVIwqmpT_sWDOtZyuSAHXPv70-XPcO5UDgPH7SoTQvRPReHj9BREBowyrwOWgwRnArRXKz3c16fHZ1PyKBQu0WuG7UV28KYlYasxvRYMtBTi7I6StzcIQbB3mcxoxfmU6Vndkrd0?purpose=inline)
+
+**Rocket Launcher**
+
+Heavy damage
+
+[Grenade Hit Stickman | Henry Stickmin Games](https://images.openai.com/static-rsc-4/HZrxEBN1TsYFr2wOsP7vSECFUPVZbxbeRUoYoCMeRwRVd_rvXtnJfUs6XALDBgS5JIdmVckMJCeRHojKGUNuhcU77D6SNQArgIYSQ2BScStRLxP92BfaFOg08WSaSd3uuT4EZCB6zKy0ps0xa2poHKpSqj4zUQ7LSMSmQ79LoIc?purpose=inline)
+
+**Grenades**
+
+Area damage
+
+Enemy categories:
+
+- Basic enemy soldier.
+- Armored enemy.
+- Fast-moving enemy.
+- Heavy enemy.
+- Flying enemy.
+- Boss enemy.
+- Armored vehicle boss.
+
+Each enemy needs health, movement, attack behavior, damage, animations and reward logic.
+
+## **5. Gameplay screen design**
+
+[Metal Shooter: Super Soldiers 最新版本 Android/iOS 版本 - TapTap](https://images.openai.com/static-rsc-4/Yc_e_4Z4vemo65bmnr6ZdT_h5yRscBTRLl0TEQI_OfRTo4fkT8fnDDtzjrRs1HX9ROfQrvyoooKoJCOKtrq-DPnOHk15aJmuG9YgHiv0gUMGWNIBT6UAclg3xLY2ytOb5SQ5DTWC6-wgcrJE9EksOOuiNu0ToMPz60b7fL5EMdQ?purpose=inline)
+
+[taptap.io](https://www.taptap.io/app/33649861?utm_source=chatgpt.com)
+
+The gameplay screen should contain:
+
+| Position      | UI element               |
+| ------------- | ------------------------ |
+| Top left      | Hero health bar          |
+| Top center    | Mission objective        |
+| Top right     | Score, coins, pause      |
+| Bottom left   | Mobile movement joystick |
+| Bottom right  | Shoot, jump, grenade     |
+| Bottom center | Weapon selection         |
+
+**PC controls**
+
+| Key            | Action            |
+| -------------- | ----------------- |
+| A / D          | Move left / right |
+| W / Space      | Jump              |
+| S              | Crouch            |
+| J / Left Mouse | Shoot             |
+| K              | Grenade           |
+| Q / E          | Change weapon     |
+| Esc            | Pause             |
+
+**Mobile controls**
+
+- Virtual joystick for movement.
+- Large shoot button.
+- Jump button.
+- Grenade button.
+- Weapon switch button.
+- Touch-friendly interface.
+- Landscape gameplay orientation.
+- Responsive menus in portrait and landscape.
+
+Mobile controls must not cover important gameplay areas.
+
+## **6. Technology stack**
+
+I recommend this architecture:
+
+**Frontend / Game website**
+
+React + TypeScript + Vite
+
+**Game engine**
+
+Phaser 3 + Arcade Physics
+
+2D rendering, animation, collision, cameras and game scenes
+
+**Firebase Auth**
+
+Player accounts and login
+
+**Firestore**
+
+Progress, scores, inventory
+
+**Cloud Storage**
+
+Game assets and media
+
+**PWA**
+
+Installable web game
+
+**Hosting**
+
+Firebase Hosting
+
+Why this stack?
+
+- Phaser handles the actual game.
+- React handles the website, login, menus and dashboard.
+- Firebase saves player progress.
+- PWA allows installation on mobile and desktop.
+- TypeScript makes the project easier to maintain.
+
+Do not build the actual gameplay using React components or CSS animations. Use Phaser for the game world.
+
+## **7. Complete website pages**
+
+| Route          | Purpose                   |
+| -------------- | ------------------------- |
+| `/`            | Game landing page         |
+| `/login`       | Player login              |
+| `/register`    | Create account            |
+| `/home`        | Player home               |
+| `/play`        | Game loading and gameplay |
+| `/missions`    | Mission selection         |
+| `/weapons`     | Weapon inventory          |
+| `/characters`  | Character customization   |
+| `/profile`     | Player profile            |
+| `/leaderboard` | Player rankings           |
+| `/settings`    | Game and control settings |
+| `/admin`       | Admin dashboard           |
+| `/admin/login` | Admin authentication      |
+
+### **Main menu**
+
+[Un Poco Geek - Nos tomamos un tiempo](https://images.openai.com/static-rsc-4/e3BNEph_E_OtG_Li62BTCg7gAF1xCC38E_Mq6GU_g98GKuhq0v1ECnlFFChPZqNIpnAc6zfJ-9uBP1WUpXFHPhIZOz3qHvqgMs_vd3RA0VOQdkb39_EIbTj5w8vzhsShhPTEqt11Hh7cbwjk46LpiLPrRMhiKM1am6qBETF5f5E?purpose=inline)
+
+[unpocogeek.com](https://www.unpocogeek.com/el-juego-de-hoy-strike-force-heroes-2/?utm_source=chatgpt.com)
+
+The main menu should have:
+
+- Play Game
+- Continue Mission
+- Select Mission
+- Character
+- Weapons
+- Shop
+- Leaderboard
+- Settings
+
+## **8. Admin dashboard**
+
+[Game Admin Panel — built with AI on Blink](https://images.openai.com/static-rsc-4/WBfFnZeTnZ9wD3_HbcUTMOZM57K-_ZHMsyBPt9FWPFkXmxT20KYo7zyHe5G7DyNgNy1o0k3Tvg2sdSP9pwmIzbMeA12NoQ2BWTcZbeGB0Ce9kGr7Wzw3H8CxQRlcRyMx_6Tl7rMTqn1FTf3EvxsY2hdFLHpBx55zw-fncQc4fwg?purpose=inline)
+
+[blink.new](https://blink.new/p/game-admin-panel-yexz81c7?utm_source=chatgpt.com)
+
+The admin should be able to manage the entire game without editing source code.
+
+| Admin module  | Controls                              |
+| ------------- | ------------------------------------- |
+| Dashboard     | Players, active users, total games    |
+| Players       | View, search, suspend accounts        |
+| Missions      | Create, edit, publish missions        |
+| Enemies       | Manage enemy stats                    |
+| Weapons       | Manage damage, ammunition and unlocks |
+| Characters    | Manage skins and customization        |
+| Rewards       | Coins, rewards and achievements       |
+| Leaderboard   | View rankings and suspicious scores   |
+| Game settings | Difficulty, lives and configuration   |
+| Announcements | Publish game announcements            |
+
+Admin permissions must be protected through Firebase Authentication and server-side security rules. Never rely only on hiding the admin page.
+
+## **9. Complete project folder structure**
+
+This is the recommended structure for the AI coding agent to create.
+
+```
+
+khmer-warrior/
+│
+├── public/
+│   ├── assets/
+│   │   ├── characters/
+│   │   │   ├── hero/
+│   │   │   └── enemies/
+│   │   ├── weapons/
+│   │   ├── backgrounds/
+│   │   ├── tilesets/
+│   │   ├── effects/
+│   │   ├── sounds/
+│   │   ├── music/
+│   │   ├── ui/
+│   │   └── icons/
+│   ├── manifest.json
+│   └── favicon.ico
+│
+├── src/
+│   ├── app/
+│   │   ├── App.tsx
+│   │   ├── router.tsx
+│   │   └── providers/
+│   │
+│   ├── components/
+│   │   ├── layout/
+│   │   ├── menus/
+│   │   ├── buttons/
+│   │   └── loading/
+│   │
+│   ├── game/
+│   │   ├── config/
+│   │   ├── core/
+│   │   ├── scenes/
+│   │   │   ├── BootScene.ts
+│   │   │   ├── PreloadScene.ts
+│   │   │   ├── MenuScene.ts
+│   │   │   ├── GameScene.ts
+│   │   │   ├── UIScene.ts
+│   │   │   └── GameOverScene.ts
+│   │   ├── entities/
+│   │   │   ├── Hero.ts
+│   │   │   ├── Enemy.ts
+│   │   │   ├── Boss.ts
+│   │   │   └── Projectile.ts
+│   │   ├── systems/
+│   │   │   ├── CombatSystem.ts
+│   │   │   ├── WeaponSystem.ts
+│   │   │   ├── EnemyAISystem.ts
+│   │   │   ├── CollisionSystem.ts
+│   │   │   ├── LevelSystem.ts
+│   │   │   └── SaveSystem.ts
+│   │   ├── controls/
+│   │   │   ├── KeyboardControls.ts
+│   │   │   ├── TouchControls.ts
+│   │   │   └── VirtualJoystick.ts
+│   │   └── managers/
+│   │       ├── AudioManager.ts
+│   │       ├── AnimationManager.ts
+│   │       └── CameraManager.ts
+│   │
+│   ├── pages/
+│   │   ├── Landing.tsx
+│   │   ├── Home.tsx
+│   │   ├── Missions.tsx
+│   │   ├── Weapons.tsx
+│   │   ├── Characters.tsx
+│   │   ├── Leaderboard.tsx
+│   │   ├── Profile.tsx
+│   │   └── Settings.tsx
+│   │
+│   ├── admin/
+│   │   ├── Dashboard.tsx
+│   │   ├── Players.tsx
+│   │   ├── Missions.tsx
+│   │   ├── Weapons.tsx
+│   │   ├── Enemies.tsx
+│   │   ├── Rewards.tsx
+│   │   └── Settings.tsx
+│   │
+│   ├── services/
+│   │   ├── firebase.ts
+│   │   ├── auth.ts
+│   │   ├── database.ts
+│   │   └── leaderboard.ts
+│   │
+│   ├── hooks/
+│   ├── types/
+│   ├── utils/
+│   └── styles/
+│
+├── firestore.rules
+├── firestore.indexes.json
+├── firebase.json
+├── vite.config.ts
+├── package.json
+└── tsconfig.json
+
+```
+
+## **10. Database structure**
+
+Use Firebase Firestore with these collections:
+
+| Collection         | Stored information                   |
+| ------------------ | ------------------------------------ |
+| `users`            | Name, email, avatar, role            |
+| `player_progress`  | Current mission, completed missions  |
+| `player_inventory` | Weapons, skins, coins                |
+| `missions`         | Mission information and difficulty   |
+| `weapons`          | Weapon stats and unlock requirements |
+| `enemies`          | Enemy health and behavior settings   |
+| `characters`       | Character and skin information       |
+| `leaderboard`      | Player scores and rankings           |
+| `game_settings`    | Global game configuration            |
+| `announcements`    | News and updates                     |
+
+Example player data:
+
+```
+{
+  "displayName": "Khmer Soldier",
+  "level": 1,
+  "coins": 500,
+  "health": 100,
+  "currentMission": 1,
+  "completedMissions": [],
+  "unlockedWeapons": ["pistol"],
+  "unlockedCharacters": ["default"],
+  "createdAt": "serverTimestamp"
+}
+```
+
+Important security requirements:
+
+- Players can only edit their own profile and progress.
+- Players cannot directly grant themselves coins or weapons.
+- Admin permissions must be verified by trusted server-side logic.
+- Leaderboard scores must be validated server-side.
+- Use Firebase App Check and rate limiting where appropriate.
+
+## **11. AI asset generation plan**
+
+This is one of the most important parts of the project.
+
+AI must generate actual game-ready assets, not just beautiful concept art.
+
+[AI Sprite Sheet  Generator | Easy-Peasy.AI](https://images.openai.com/static-rsc-4/gPDnis-Dz54bGyZQWXIPNs7HjChveZVDGeV2GJhiQD8QrUNHS0hMXw6eYy7NK5QwcUsTDcyDrTGqeBeng-ic6B6qVSJX002JpmO2BJ6utHrnKdJnFm8n8o82UwUceUuwtsog-aJMxeVKOsKa-PvPvNJOiRiYFYasD9FC9Iyx2BA?purpose=inline)
+
+[Pixel Art Game Environment Sprites DALL·E Prompt | PromptBase](https://images.openai.com/static-rsc-4/nd4CEwTk7jYrms3oTmAQP0gULRqh2l5cwVdVvUgP3zZvC7l6kLIK1QqpYVnAZZjgedA5PpfjU2t-IoaFk0D2zoj1P0tsOe0gnJPZmyLI96F4VIm5Ptu7-I_pgL7q11qOh_PBTMYelcAtVzgS7un8GdWl8SGCZ9psmD5SQhcSrbk?purpose=inline)
+
+[Gun flashes or gunshot animation. Collection of fire explosion effect during the shot with the gun. Cartoon flash effect of bullet starts. Shotgun fire, muzzle flash and explode](https://images.openai.com/static-rsc-4/n9hCnT0D39wzpZc3biuqBawjq3LhgFm5K5ETJlxcwDpFSatviYHZx2y93avSjF8jaXJNfEHk7hYDASPiNpIFcwlIbx2qFdrK0PfeO19tVY3JqD-B8ukI3NcL_pXvqGgGySwrT019FYAYFaIysIRDSsr5fO5--fTSaWQ0XBzPHLV5AnfjWcnxjZoVx05QunMv?purpose=inline)
+
+12
+
+Required assets:
+
+| Asset       | Required output                  |
+| ----------- | -------------------------------- |
+| Main hero   | Sprite sheets for all animations |
+| Enemies     | Individual sprite sheets         |
+| Bosses      | Large animated sprites           |
+| Weapons     | Transparent PNG sprites          |
+| Backgrounds | Layered parallax backgrounds     |
+| Terrain     | Seamless tilesets                |
+| Effects     | Explosion, bullets, smoke        |
+| UI          | Buttons, icons, HUD              |
+| Audio       | WAV/MP3 sound effects and music  |
+
+**AI asset rules:**
+
+1. Maintain consistent character design.
+2. Use transparent backgrounds for characters and objects.
+3. Keep sprite frames at consistent dimensions.
+4. Use a documented frame order for each animation.
+5. Avoid AI-generated text inside game assets.
+6. Test all sprite sheets in Phaser before using them.
+7. Never use one static image as a replacement for required animations.
+
+For example, the hero running animation should be a proper sprite sheet with multiple frames, not a single running pose.
+
+## **12. Development roadmap**
+
+I recommend building in phases instead of asking AI to generate the whole project in one step.
+
+1. **Phase 1 — Foundation**
+
+   Create React, TypeScript, Vite, Phaser and responsive game container. Build the main menu and routing.
+2. **Phase 2 — Hero movement**
+
+   Implement running, jumping, crouching, shooting, physics and camera following.
+3. **Phase 3 — Combat**
+
+   Add enemies, bullets, health, damage, weapons, explosions and enemy AI.
+4. **Phase 4 — Level development**
+
+   Create jungle, village, temple and mountain levels with scrolling backgrounds.
+5. **Phase 5 — Mobile support**
+
+   Implement touch controls, virtual joystick, responsive HUD and mobile performance optimization.
+6. **Phase 6 — Progression**
+
+   Add missions, coins, weapons, upgrades, character skins and rewards.
+7. **Phase 7 — Firebase**
+
+   Add registration, login, player saving, profiles and leaderboards.
+8. **Phase 8 — Admin panel**
+
+   Build management pages for players, missions, weapons and game settings.
+9. **Phase 9 — Testing**
+
+   Test on PC, Android, iPhone and different screen sizes. Fix bugs and optimize.
+10. **Phase 10 — Deployment**
+
+    Deploy to Firebase Hosting, configure PWA installation and publish the game.
+
+## **13. Master AI development prompt**
+
+This is the main instruction to give your AI coding agent (such as Cursor, Claude Code, Gemini or another AI development platform).
+
+I recommend using it as the project's permanent development specification.
+
+# PROJECT: KHMER WARRIOR
+
+## Complete AI Game Development Specification
+
+### 1. YOUR ROLE
+
+Act as a senior game developer, Phaser engineer, React developer, UI/UX designer, game animator, Firebase engineer and QA tester.
+
+You are responsible for building a complete, production-quality, playable 2D side-scrolling action shooting game.
+
+Do not build a static demo or a website that only looks like a game.
+
+The actual gameplay must work.
+
+### 2. PROJECT OBJECTIVE
+
+Create an original Cambodian-inspired action game called KHMER WARRIOR.
+
+Game inspiration: classic 2D side-scrolling run-and-gun games such as Rambo Hit.
+
+Important: Use original characters, artwork, names, environments, animations and sounds. Do not copy copyrighted game assets or branding.
+
+Target platforms:
+
+- Desktop PC browsers.
+- Android mobile browsers.
+- iPhone and iPad browsers.
+- Installable Progressive Web App.
+
+Game orientation: Landscape during gameplay, responsive portrait and landscape menus.
+
+### 3. REQUIRED TECHNOLOGY
+
+Frontend:
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+
+Game engine:
+
+- Phaser 3
+- Arcade Physics
+- Sprite sheet animation system
+- Camera and parallax system
+
+Backend:
+
+- Firebase Authentication
+- Cloud Firestore
+- Firebase Hosting
+- Firebase App Check
+- Cloud Storage for game assets where appropriate
+- Trusted server-side functions for important game operations.
+
+Use clean architecture with reusable components and maintainable code.
+
+### 4. MAIN HERO
+
+Create an original Modern Khmer Soldier.
+
+Character requirements:
+
+- Cambodian-inspired military appearance.
+- Original tactical uniform.
+- Distinctive character design.
+- Consistent appearance across every animation.
+- Multiple unlockable outfits.
+
+Required animations:
+
+- Idle
+- Run
+- Jump
+- Fall
+- Land
+- Shoot
+- Crouch
+- Crouch shoot
+- Grenade throw
+- Hurt
+- Death
+- Victory
+
+Never substitute static images for working animations.
+
+### 5. GAMEPLAY SYSTEM
+
+Implement:
+
+- Smooth left and right movement.
+- Jumping and gravity.
+- Ground collision.
+- Crouching.
+- Shooting.
+- Bullet projectiles.
+- Weapon switching.
+- Grenades.
+- Enemy damage.
+- Hero health.
+- Enemy AI.
+- Boss battles.
+- Camera following.
+- Scrolling environment.
+- Parallax backgrounds.
+- Level boundaries.
+- Checkpoints.
+- Mission objectives.
+- Game pause.
+- Game over.
+- Mission completion.
+
+Gameplay must be responsive and smooth.
+
+### 6. WEAPON SYSTEM
+
+Create:
+
+- Pistol
+- Assault rifle
+- Shotgun
+- Machine gun
+- Rocket launcher
+- Grenades
+
+Every weapon must have configurable:
+
+- Damage
+- Fire rate
+- Magazine capacity
+- Reload duration
+- Projectile speed
+- Range
+- Unlock requirement
+- Upgrade level
+
+Weapons must have working firing, ammunition and reload logic.
+
+### 7. ENEMY SYSTEM
+
+Create:
+
+- Basic enemy
+- Armored enemy
+- Fast enemy
+- Heavy enemy
+- Flying enemy
+- Boss enemy
+- Armored vehicle boss
+
+Implement enemy health, AI behavior, movement, attacks, animations, collision and rewards.
+
+Use configurable enemy difficulty.
+
+### 8. WORLD AND MISSIONS
+
+Build five initial playable missions:
+
+1. Jungle Rescue
+2. Village Defense
+3. Lost Temple
+4. Mountain Base
+5. Final Battle
+
+Each mission must have:
+
+- Unique environment.
+- Background layers.
+- Terrain and collision.
+- Enemy placement.
+- Mission objectives.
+- Rewards.
+- Difficulty.
+- Completion conditions.
+- Boss encounters where appropriate.
+
+Create a reusable level system so more missions can be added later.
+
+### 9. PC CONTROLS
+
+A / D: Movement.\
+W / SPACE: Jump.\
+S: Crouch.\
+J / Left Mouse: Shoot.\
+K: Grenade.\
+Q / E: Change weapon.\
+ESC: Pause.
+
+Allow configurable keyboard controls in settings.
+
+### 10. MOBILE CONTROLS
+
+Implement:
+
+- Virtual joystick.
+- Move left and right.
+- Jump button.
+- Shoot button.
+- Grenade button.
+- Weapon switching.
+- Touch-friendly buttons.
+- Responsive HUD.
+
+Mobile controls must work with multitouch so the player can move, jump and shoot simultaneously.
+
+Prevent unwanted page scrolling, zooming and browser gestures during gameplay.
+
+Landscape gameplay must be optimized for small screens.
+
+### 11. GAME WEBSITE
+
+Create:
+
+- Landing page.
+- Player registration.
+- Player login.
+- Main menu.
+- Mission selection.
+- Character selection.
+- Weapon inventory.
+- Upgrade shop.
+- Player profile.
+- Leaderboard.
+- Game settings.
+- Game loading screen.
+
+Use a professional military action-game visual style.
+
+The actual game should load inside a dedicated Phaser game container.
+
+### 12. FIREBASE SYSTEM
+
+Implement:
+
+- Google authentication.
+- Email authentication.
+- Player profiles.
+- Player progress.
+- Mission completion saving.
+- Weapon inventory.
+- Character inventory.
+- Coin balance.
+- Leaderboard.
+- Game configuration.
+
+Use secure Firestore rules.
+
+Do not trust client-side coin, reward, score or admin-role updates.
+
+Use trusted server-side validation.
+
+### 13. ADMIN DASHBOARD
+
+Create a protected admin dashboard.
+
+Admin features:
+
+- Dashboard statistics.
+- Player management.
+- Mission management.
+- Enemy management.
+- Weapon management.
+- Character management.
+- Rewards management.
+- Game settings.
+- Leaderboard management.
+- Announcements.
+
+All editable game content should be manageable through the admin interface where practical.
+
+### 14. GAME ASSETS
+
+Create an organized asset library.
+
+Required assets:
+
+- Hero sprite sheets.
+- Enemy sprite sheets.
+- Boss sprite sheets.
+- Weapon sprites.
+- Jungle backgrounds.
+- Village backgrounds.
+- Temple backgrounds.
+- Mountain backgrounds.
+- Terrain tilesets.
+- Explosion effects.
+- Bullet effects.
+- UI icons.
+- Music.
+- Sound effects.
+
+Use AI-generated original game artwork.
+
+Every asset must be correctly imported, loaded, scaled and tested.
+
+Create an asset manifest with paths, frame dimensions, animation names and frame counts.
+
+Never invent asset file paths or silently substitute missing assets.
+
+### 15. PERFORMANCE
+
+Target smooth 60 FPS on supported devices.
+
+Implement:
+
+- Object pooling.
+- Efficient collision detection.
+- Texture atlases where appropriate.
+- Lazy loading of mission assets.
+- Audio management.
+- Mobile memory optimization.
+- Responsive scaling.
+- Asset compression.
+
+Avoid unnecessary React re-renders during gameplay.
+
+Keep Phaser game state separate from React UI state.
+
+### 16. PROJECT STRUCTURE
+
+Organize code into:
+
+- app
+- components
+- pages
+- game/scenes
+- game/entities
+- game/systems
+- game/controls
+- game/managers
+- services
+- admin
+- types
+- utils
+- styles
+- public/assets
+
+Use modular, reusable TypeScript code.
+
+### 17. TESTING
+
+Test:
+
+- Hero movement.
+- Jump physics.
+- Shooting.
+- Collision.
+- Enemy AI.
+- Boss health.
+- Weapon switching.
+- Mission progression.
+- Save and load.
+- Authentication.
+- Mobile touch controls.
+- Desktop keyboard controls.
+- Responsive layout.
+- Browser refresh and recovery.
+- Game performance.
+
+Fix errors before marking a feature complete.
+
+### 18. DEVELOPMENT RULES
+
+IMPORTANT:
+
+1. Build the actual game, not just UI mockups.
+2. Do not leave buttons without functionality.
+3. Do not use placeholder actions for finished features.
+4. Do not create fake leaderboards or fake player statistics.
+5. Do not skip mobile support.
+6. Do not break existing working features when adding new features.
+7. Keep code modular and documented.
+8. Use reusable game systems.
+9. Verify every asset path.
+10. Test every major feature before moving forward.
+
+### 19. DEVELOPMENT EXECUTION
+
+Build in this exact order:
+
+Phase 1: Project foundation and game boot.\
+Phase 2: Hero animations and movement.\
+Phase 3: Shooting and weapons.\
+Phase 4: Enemies and combat.\
+Phase 5: First complete playable mission.\
+Phase 6: Mobile controls and responsive gameplay.\
+Phase 7: Remaining missions and boss battles.\
+Phase 8: Menus and player progression.\
+Phase 9: Firebase authentication and saving.\
+Phase 10: Admin dashboard.\
+Phase 11: Testing and optimization.\
+Phase 12: Production deployment.
+
+At the end of each phase:
+
+- Run the application.
+- Check TypeScript errors.
+- Check browser console.
+- Test the actual gameplay.
+- Fix bugs.
+- Document completed features.
+- Identify remaining work.
+
+Do not proceed by pretending unfinished features are complete.
+
+### FINAL REQUIREMENT
+
+Deliver a fully functional, responsive, browser-based KHMER WARRIOR game that players can enjoy on PC and mobile.
+
+The first milestone must be a genuinely playable mission with an animated Khmer hero, working movement, shooting, enemies, health and a complete win/lose condition.
+
+Build quality and working gameplay are more important than adding many unfinished features.
+
+## **14. What the first playable version should look like**
+
+I strongly recommend starting with one complete mission before building all five.
+
+[Metal Shooter İndir - Ücretsiz Oyun İndir ve Oyna! - Tamindir](https://images.openai.com/static-rsc-4/jX8yu7HUQMrkZ_w-HfWJ9q-L6kPD5I14zTAo9s85ifiHsE23WxsPQbpNUJheIdaKXcd_z62kYYk6lMmS2fRHm8ZC5k1S2oO1rk5fxDCkYFfQpv_J25MUE80oAA_WbUy6tKPJIf9qMu-hkbcPxc8kEWZZILQ_01zg3gaje4oexOM?purpose=inline)
+
+[tamindir.com](https://www.tamindir.com/indir/metal-shooter/?utm_source=chatgpt.com)
+
+**First playable milestone**
+
+MVP target
+
+- One Khmer hero with animations.
+- One jungle level.
+- Working PC controls.
+- Working mobile controls.
+- Three enemy types.
+- Three working weapons.
+- Health and ammunition.
+- One boss battle.
+- Mission complete screen.
+- Game over screen.
+- Responsive gameplay.
+
+**My final recommendation:** Don't let your AI build all the website pages first. Make it build the playable game engine and first mission first. Otherwise, you might end up with a beautiful website but no real game.
+
+Once the first mission works properly, the AI can expand the game using the same engine and systems.
