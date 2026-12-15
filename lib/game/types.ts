@@ -20,6 +20,7 @@ export type EnemyType =
 
 export type HeroAnimState =
   | 'idle'
+  | 'walk'
   | 'run'
   | 'jump'
   | 'fall'
@@ -27,6 +28,7 @@ export type HeroAnimState =
   | 'shoot'
   | 'crouch'
   | 'crouch_shoot'
+  | 'reload'
   | 'grenade'
   | 'hurt'
   | 'death'
@@ -285,7 +287,7 @@ export interface Particle {
   life: number;
   maxLife: number;
   gravity: number;
-  kind: 'spark' | 'smoke' | 'fire' | 'casing' | 'text' | 'ring';
+  kind: 'spark' | 'smoke' | 'fire' | 'casing' | 'text' | 'ring' | 'boom';
   text?: string;
 }
 
@@ -305,6 +307,7 @@ export interface InputState {
   selectWeaponSlot: number | null; // 1..5
   joyX: number; // -1..1
   joyY: number; // -1..1
+  walkHeld?: boolean;
 }
 
 export interface GlobalGameConfig {

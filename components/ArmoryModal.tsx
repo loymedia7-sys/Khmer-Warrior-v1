@@ -4,7 +4,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUp, Check, Lock, X } from 'lucide-react';
 import { HAIR_LIST, OUTFIT_LIST } from '@/lib/game/outfits';
 import { drawKhmerHero } from '@/lib/game/renderer';
-import { HairId, OutfitId, PlayerProgressData, WeaponId, WeaponSkinId } from '@/lib/game/types';
+import { drawWeaponShowcaseArt, onSpritesReady, preloadGameSprites } from '@/lib/game/sprites';
+import {
+  HairId,
+  HeroAnimState,
+  OutfitId,
+  PlayerProgressData,
+  WeaponId,
+  WeaponSkinId,
+} from '@/lib/game/types';
 import {
   getEffectiveWeaponStats,
   getWeaponUpgradeCost,
@@ -19,6 +27,48 @@ interface ArmoryModalProps {
   onClose: () => void;
 }
 
+const WeaponThumb: React.FC<{ weaponId: WeaponId; skinId: WeaponSkinId }> = ({
+  weaponId,
+  skinId,
+}) => {
+  const ref = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    preloadGameSprites();
+    const render = () => {
+      const canvas = ref.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      drawWeaponShowcaseArt(ctx, weaponId, skinId, canvas.width, canvas.height);
+    };
+    render();
+    return onSpritesReady(render);
+  }, [weaponId, skinId]);
+
+  return (
+    <canvas
+      ref={ref}
+      width={128}
+      height={58}
+      className="h-[58px] w-[128px] shrink-0 border border-stone-800 bg-[#0b1510]"
+    />
+  );
+};
+
+type PreviewAnimMode = 'idle' | 'walk' | 'run' | 'shoot' | 'jump' | 'crouch' | 'grenade' | 'reload';
+
+const PREVIEW_ANIM_OPTIONS: { id: PreviewAnimMode; label: string }[] = [
+  { id: 'idle', label: 'Idle' },
+  { id: 'walk', label: 'Walk' },
+  { id: 'run', label: 'Run' },
+  { id: 'shoot', label: 'Shoot' },
+  { id: 'jump', label: 'Jump' },
+  { id: 'crouch', label: 'Crouch' },
+  { id: 'grenade', label: 'Throw' },
+  { id: 'reload', label: 'Reload' },
+];
+
 export const ArmoryModal: React.FC<ArmoryModalProps> = ({
   progress,
   onUpdateProgress,
@@ -26,10 +76,12 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
 }) => {
   const [tab, setTab] = useState<'weapons' | 'hero'>('weapons');
   const [previewWeapon, setPreviewWeapon] = useState<WeaponId>('rifle');
+  const [previewAnim, setPreviewAnim] = useState<PreviewAnimMode>('run');
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Live animated Khmer Hero showcase canvas
   useEffect(() => {
+    preloadGameSprites();
     const canvas = previewCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -38,47 +90,118 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
     const start = performance.now();
     let lastDraw = -100;
 
+    const drawFrame = (t: number) => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Warm jungle pedestal gradient
+      const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      bg.addColorStop(0, '#162f24');
+      bg.addColorStop(1, '#0b1410');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle golden temple spotlight behind hero
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
+      ctx.beginPath();
+      ctx.arc(canvas.width / 2, 92, 66, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#25392c';
+      ctx.fillRect(0, 166, canvas.width, 44);
+      ctx.fillStyle = '#3b5c42';
+      ctx.fillRect(0, 166, canvas.width, 3);
+
+      // Resolve live animation state & motion curve for selected preview action
+      let anim: HeroAnimState = 'idle';
+      let bottomY = 103;
+      let walkCycle = 0;
+      let muzzleFlash = false;
+      let shootIntensity = 0;
+      let reloading = false;
+      let reloadProgress: number | undefined;
+
+      if (previewAnim === 'walk') {
+        anim = 'walk';
+        walkCycle = t * 5.2;
+      } else if (previewAnim === 'run') {
+        anim = 'run';
+        walkCycle = t * 9.5;
+        const shotCycle = (t * 4.5) % 1;
+        shootIntensity = shotCycle < 0.55 ? 1 - shotCycle / 0.55 : 0;
+        muzzleFlash = shootIntensity > 0.62;
+      } else if (previewAnim === 'shoot') {
+        anim = 'shoot';
+        const shotCycle = (t * 6.2) % 1;
+        shootIntensity = Math.max(0.15, 1 - shotCycle);
+        muzzleFlash = shotCycle < 0.36;
+      } else if (previewAnim === 'jump') {
+        const cycle = (t * 1.15) % 1;
+        if (cycle < 0.72) {
+          const p = cycle / 0.72;
+          bottomY = 103 - Math.sin(p * Math.PI) * 26;
+          anim = p < 0.5 ? 'jump' : 'fall';
+        } else if (cycle < 0.84) {
+          anim = 'land';
+        } else {
+          anim = 'idle';
+        }
+      } else if (previewAnim === 'crouch') {
+        anim = 'crouch_shoot';
+        const shotCycle = (t * 5.2) % 1;
+        shootIntensity = Math.max(0.12, 1 - shotCycle);
+        muzzleFlash = shotCycle < 0.34;
+      } else if (previewAnim === 'grenade') {
+        anim = Math.floor(t * 2.1) % 2 === 0 ? 'grenade' : 'idle';
+      } else if (previewAnim === 'reload') {
+        anim = 'reload';
+        reloading = true;
+        reloadProgress = (t * 0.75) % 1;
+      }
+
+      ctx.save();
+      ctx.scale(1.68, 1.68);
+      drawKhmerHero(ctx, {
+        cx: canvas.width / 3.36,
+        bottomY,
+        facing: 1,
+        anim,
+        walkCycle,
+        scaleX: 1,
+        scaleY: 1,
+        weaponId: previewWeapon,
+        outfitId: progress.equippedOutfit,
+        hairId: progress.equippedHair,
+        skinId: progress.equippedWeaponSkin,
+        muzzleFlash,
+        shootIntensity,
+        hurtFlash: false,
+        reloading,
+        reloadProgress,
+        time: t,
+      });
+      ctx.restore();
+    };
+
     const draw = (now: number) => {
-      if (now - lastDraw >= 42) {
+      if (now - lastDraw >= 40) {
         lastDraw = now;
-        const t = (now - start) / 1000;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Warm jungle pedestal gradient
-        const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        bg.addColorStop(0, '#12261e');
-        bg.addColorStop(1, '#0b1410');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.fillStyle = '#25392c';
-        ctx.fillRect(0, 152, canvas.width, 48);
-
-        ctx.save();
-        ctx.scale(1.8, 1.8);
-        drawKhmerHero(ctx, {
-          cx: canvas.width / 3.6,
-          bottomY: 88,
-          facing: 1,
-          anim: Math.floor(t / 2.2) % 2 === 0 ? 'run' : 'idle',
-          walkCycle: t * 9,
-          scaleX: 1,
-          scaleY: 1,
-          weaponId: previewWeapon,
-          outfitId: progress.equippedOutfit,
-          hairId: progress.equippedHair,
-          skinId: progress.equippedWeaponSkin,
-          muzzleFlash: Math.floor(t * 6) % 9 === 0,
-          hurtFlash: false,
-          time: t,
-        });
-        ctx.restore();
+        drawFrame((now - start) / 1000);
       }
       raf = requestAnimationFrame(draw);
     };
+    const unsub = onSpritesReady(() => drawFrame((performance.now() - start) / 1000));
     raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
-  }, [progress.equippedOutfit, progress.equippedHair, progress.equippedWeaponSkin, previewWeapon]);
+    return () => {
+      cancelAnimationFrame(raf);
+      unsub();
+    };
+  }, [
+    progress.equippedOutfit,
+    progress.equippedHair,
+    progress.equippedWeaponSkin,
+    previewWeapon,
+    previewAnim,
+  ]);
 
   const handleUnlockWeapon = (id: WeaponId) => {
     const cost = WEAPONS[id].unlockCost;
@@ -165,10 +288,30 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
           <div className="flex flex-col border-b md:border-b-0 md:border-r border-stone-800 p-4 bg-[#0b1410]">
             <canvas
               ref={previewCanvasRef}
-              width={210}
-              height={180}
+              width={220}
+              height={200}
               className="w-full border border-stone-700 bg-[#0b1410]"
             />
+            <div className="mt-2.5 grid grid-cols-4 gap-1" role="group" aria-label="Hero animation preview">
+              {PREVIEW_ANIM_OPTIONS.map((opt) => {
+                const active = previewAnim === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setPreviewAnim(opt.id)}
+                    className={`border py-1 text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                      active
+                        ? 'border-amber-400 bg-amber-500 text-stone-950'
+                        : 'border-stone-700 bg-[#14231b] text-stone-300 hover:border-amber-500/60 hover:text-amber-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
             <div className="mt-3 text-xs text-stone-400">
               Equipped Uniform
               <div className="text-sm font-bold text-stone-100">
@@ -217,23 +360,31 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                     <div
                       key={id}
                       onMouseEnter={() => setPreviewWeapon(id)}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-stone-700/90 bg-[#14231b] p-4"
+                      onClick={() => setPreviewWeapon(id)}
+                      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 border p-4 transition-colors cursor-pointer ${
+                        previewWeapon === id
+                          ? 'border-amber-400/90 bg-[#182b21]'
+                          : 'border-stone-700/90 bg-[#14231b] hover:border-amber-500/50'
+                      }`}
                     >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-display text-2xl font-bold text-stone-100">
-                            {stats.name}
-                          </h3>
-                          <span className="font-mono text-xs text-amber-400">
-                            Lv.{level}/5
-                          </span>
-                        </div>
-                        <div className="text-xs text-stone-400">{stats.role}</div>
-                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-stone-300 tabular-nums">
-                          <span>DMG {stats.damage}</span>
-                          <span>MAG {stats.magSize}</span>
-                          <span>ROF {Math.round(1000 / stats.fireRateMs)}/s</span>
-                          <span>RELOAD {(stats.reloadMs / 1000).toFixed(1)}s</span>
+                      <div className="flex items-center gap-3.5">
+                        <WeaponThumb weaponId={id} skinId={progress.equippedWeaponSkin} />
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-display text-2xl font-bold text-stone-100">
+                              {stats.name}
+                            </h3>
+                            <span className="font-mono text-xs text-amber-400">
+                              Lv.{level}/5
+                            </span>
+                          </div>
+                          <div className="text-xs text-stone-400">{stats.role}</div>
+                          <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1 font-mono text-xs text-stone-300 tabular-nums">
+                            <span>DMG {stats.damage}</span>
+                            <span>MAG {stats.magSize}</span>
+                            <span>ROF {Math.round(1000 / stats.fireRateMs)}/s</span>
+                            <span>RELOAD {(stats.reloadMs / 1000).toFixed(1)}s</span>
+                          </div>
                         </div>
                       </div>
 

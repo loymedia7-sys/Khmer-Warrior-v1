@@ -173,3 +173,65 @@ test('hero defeat is reachable and emits defeat summary', () => {
   assert.equal(sim.finished, true);
   assert.equal(sim.runSummary?.victory, false);
 });
+
+test('hero animation state transitions cleanly through walk, run, shoot, jump, crouch, reload, and grenade', () => {
+  const sim = createWorldSim(getMissionById(1), defaultProgress(), DEFAULT_GAME_CONFIG);
+
+  // Idle
+  stepWorldSim(sim, 1 / 60, emptyInput());
+  assert.equal(sim.hero.anim, 'idle');
+
+  // Walk (Shift + Right)
+  stepWorldSim(sim, 1 / 60, { ...emptyInput(), right: true, walkHeld: true });
+  assert.equal(sim.hero.anim, 'walk');
+
+  // Run (Full Right)
+  stepWorldSim(sim, 1 / 60, { ...emptyInput(), right: true });
+  assert.equal(sim.hero.anim, 'run');
+
+  // Shoot while standing
+  stepWorldSim(sim, 1 / 60, { ...emptyInput(), shootHeld: true, shootJustPressed: true });
+  assert.equal(sim.hero.anim, 'shoot');
+
+  // Reload while standing
+  stepWorldSim(sim, 1 / 60, { ...emptyInput(), reloadJustPressed: true });
+  assert.equal(sim.hero.anim, 'reload');
+
+  // Crouch & Crouch-Shoot (after reload & shoot muzzle timer finish)
+  sim.hero.reloading = false;
+  sim.hero.fireCooldown = 0;
+  sim.hero.shootAnimTimer = 0;
+  stepWorldSim(sim, 1 / 60, { ...emptyInput(), down: true });
+  assert.equal(sim.hero.anim, 'crouch');
+  stepWorldSim(sim, 1 / 60, { ...emptyInput(), down: true, shootHeld: true, shootJustPressed: true });
+  assert.equal(sim.hero.anim, 'crouch_shoot');
+
+  // Grenade throw
+  stepWorldSim(sim, 1 / 60, { ...emptyInput(), grenadeJustPressed: true });
+  assert.equal(sim.hero.anim, 'grenade');
+
+  // Jump
+  sim.hero.grenadeAnimTimer = 0;
+  stepWorldSim(sim, 1 / 60, { ...emptyInput(), jumpHeld: true, jumpJustPressed: true });
+  assert.equal(sim.hero.anim, 'jump');
+});
+
+test('explosions, drone KOs, and boss defeats emit animated boom particles', () => {
+  const sim = createWorldSim(getMissionById(1), defaultProgress(), DEFAULT_GAME_CONFIG);
+  const drone = sim.enemies.find((e) => e.type === 'drone');
+  assert.ok(drone, 'Mission 1 should contain a recon drone');
+
+  damageEnemy(sim, drone, drone.hp + 10, false, 1);
+  assert.ok(
+    sim.particles.some((p) => p.active && p.kind === 'boom'),
+    'Destroying a recon drone should emit a boom explosion particle'
+  );
+
+  for (const p of sim.particles) p.active = false;
+  const boss = sim.enemies.find((e) => e.isBoss);
+  assert.ok(boss, 'Mission 1 should contain a boss');
+  damageEnemy(sim, boss, boss.hp + 50, true, 1);
+  const bossBoomCount = sim.particles.filter((p) => p.active && p.kind === 'boom').length;
+  assert.ok(bossBoomCount >= 3, 'Defeating a boss should emit multiple boom explosions');
+});
+

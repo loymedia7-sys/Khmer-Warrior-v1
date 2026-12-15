@@ -321,40 +321,37 @@ export function spawnExplosion(
   sim.hitstopTimer = Math.max(sim.hitstopTimer, 0.045);
   sim.events.push({ type: 'explosion', heavy: radius > 90 });
 
+  // Primary 6-frame animated pixel-art explosion sprite
   spawnParticle(sim, {
     x,
     y,
-    size: radius * 0.9,
+    size: Math.max(112, radius * 1.95),
+    color: '#fb923c',
+    maxLife: radius > 90 ? 0.56 : 0.46,
+    kind: 'boom',
+  });
+  spawnParticle(sim, {
+    x,
+    y,
+    size: radius * 0.92,
     color: '#fb923c',
     maxLife: 0.24,
     kind: 'ring',
   });
-  for (let i = 0; i < 18; i++) {
-    const ang = (Math.PI * 2 * i) / 18 + (i % 3) * 0.14;
-    const spd = 80 + ((i * 37) % 210);
+  // Crisp flying hot embers around the animated fireball (keeping the sprite center unobstructed)
+  for (let i = 0; i < 10; i++) {
+    const ang = (Math.PI * 2 * i) / 10 + (i % 3) * 0.18;
+    const spd = 110 + ((i * 41) % 210);
     spawnParticle(sim, {
-      x,
-      y,
+      x: x + Math.cos(ang) * 12,
+      y: y + Math.sin(ang) * 12,
       vx: Math.cos(ang) * spd,
-      vy: Math.sin(ang) * spd - 60,
-      size: 5 + (i % 6),
-      color: i % 2 === 0 ? '#f97316' : '#fde047',
-      maxLife: 0.32 + (i % 4) * 0.08,
-      gravity: 340,
-      kind: 'fire',
-    });
-  }
-  for (let i = 0; i < 8; i++) {
-    spawnParticle(sim, {
-      x: x + ((i - 4) * 9),
-      y: y - 4,
-      vx: (i - 4) * 18,
-      vy: -50 - (i % 3) * 35,
-      size: 12 + (i % 8),
-      color: '#475569',
-      maxLife: 0.55,
-      gravity: -35,
-      kind: 'smoke',
+      vy: Math.sin(ang) * spd - 70,
+      size: 2.8 + (i % 3),
+      color: i % 2 === 0 ? '#fde047' : '#f97316',
+      maxLife: 0.34 + (i % 3) * 0.08,
+      gravity: 390,
+      kind: 'spark',
     });
   }
 
@@ -536,16 +533,43 @@ export function damageEnemy(
       sim.hero.anim = 'victory';
       sim.events.push({ type: 'victory' });
       spawnExplosion(sim, enemy.x + enemy.w / 2, enemy.y + enemy.h / 2, 130, 0, true);
-    } else if (sim.kills % 3 === 0) {
-      sim.pickups.push({
-        active: true,
-        x: enemy.x + enemy.w / 2,
-        y: enemy.y + enemy.h - 18,
-        vy: -200,
-        kind: sim.hero.hp < sim.hero.maxHp * 0.65 ? 'medkit' : 'coins',
-        value: sim.hero.hp < sim.hero.maxHp * 0.65 ? 28 : 25,
-        lifeTimer: 16,
+      // Secondary hull blasts for dramatic boss destruction
+      spawnParticle(sim, {
+        x: enemy.x + enemy.w * 0.25,
+        y: enemy.y + enemy.h * 0.35,
+        size: 155,
+        maxLife: 0.62,
+        kind: 'boom',
       });
+      spawnParticle(sim, {
+        x: enemy.x + enemy.w * 0.78,
+        y: enemy.y + enemy.h * 0.62,
+        size: 145,
+        maxLife: 0.72,
+        kind: 'boom',
+      });
+    } else {
+      if (enemy.type === 'drone') {
+        spawnParticle(sim, {
+          x: enemy.x + enemy.w / 2,
+          y: enemy.y + enemy.h / 2,
+          size: 86,
+          maxLife: 0.46,
+          kind: 'boom',
+        });
+        sim.events.push({ type: 'explosion', heavy: false });
+      }
+      if (sim.kills % 3 === 0) {
+        sim.pickups.push({
+          active: true,
+          x: enemy.x + enemy.w / 2,
+          y: enemy.y + enemy.h - 18,
+          vy: -200,
+          kind: sim.hero.hp < sim.hero.maxHp * 0.65 ? 'medkit' : 'coins',
+          value: sim.hero.hp < sim.hero.maxHp * 0.65 ? 28 : 25,
+          lifeTimer: 16,
+        });
+      }
     }
   }
 }
@@ -628,6 +652,18 @@ export function startReload(sim: WorldSim): void {
   if (hero.reloading || hero.ammo[hero.weaponId] >= stats.magSize) return;
   hero.reloading = true;
   hero.reloadTimer = stats.reloadMs / 1000;
+  // Drop spent magazine particle
+  spawnParticle(sim, {
+    x: hero.x + hero.w / 2 + hero.facing * 8,
+    y: hero.y + 30,
+    vx: -hero.facing * 35,
+    vy: -60,
+    size: 4,
+    color: '#475569',
+    maxLife: 0.45,
+    gravity: 680,
+    kind: 'casing',
+  });
 }
 
 export function fireHeroWeapon(sim: WorldSim): boolean {
@@ -647,12 +683,15 @@ export function fireHeroWeapon(sim: WorldSim): boolean {
 
   hero.ammo[hero.weaponId] -= 1;
   hero.fireCooldown = stats.fireRateMs / 1000;
-  hero.shootAnimTimer = 0.16;
+  hero.shootAnimTimer = 0.24;
+  const heavyKick = hero.weaponId === 'shotgun' || hero.weaponId === 'rocket' || hero.weaponId === 'mg';
+  hero.scaleX = heavyKick ? 1.08 : 1.045;
+  hero.scaleY = heavyKick ? 0.94 : 0.965;
   sim.trauma = Math.min(1, sim.trauma + stats.recoil * 0.015);
   sim.events.push({ type: 'shoot', weaponId: hero.weaponId });
 
-  const muzzleX = hero.x + (hero.facing === 1 ? hero.w + 8 : -8);
-  const muzzleY = hero.y + (hero.crouching ? 26 : 24);
+  const muzzleX = hero.x + (hero.facing === 1 ? hero.w + 14 : -14);
+  const muzzleY = hero.y + (hero.crouching ? 21 : 19);
   const baseAngle = hero.facing === 1 ? 0 : Math.PI;
 
   for (let i = 0; i < stats.pellets; i++) {
@@ -676,29 +715,40 @@ export function fireHeroWeapon(sim: WorldSim): boolean {
     });
   }
 
-  // Muzzle spark + shell casing
+  // Muzzle spark, gunsmoke wisp & ejecting brass shell casing
   for (let i = 0; i < 4; i++) {
     spawnParticle(sim, {
       x: muzzleX,
       y: muzzleY,
-      vx: hero.facing * (90 + i * 45),
-      vy: (i - 1.5) * 40,
+      vx: hero.facing * (110 + i * 50),
+      vy: (i - 1.5) * 45,
       size: 3 + (i % 3),
-      color: '#fef08a',
-      maxLife: 0.09,
+      color: i % 2 === 0 ? '#fef08a' : '#fb923c',
+      maxLife: 0.1,
       kind: 'spark',
     });
   }
+  spawnParticle(sim, {
+    x: muzzleX + hero.facing * 4,
+    y: muzzleY - 2,
+    vx: hero.facing * 32,
+    vy: -26,
+    size: heavyKick ? 7 : 4.5,
+    color: '#cbd5e1',
+    maxLife: 0.24,
+    gravity: -22,
+    kind: 'smoke',
+  });
   if (hero.weaponId !== 'rocket') {
     spawnParticle(sim, {
-      x: hero.x + hero.w / 2,
-      y: muzzleY - 2,
-      vx: -hero.facing * (60 + ((sim.elapsedSec * 100) % 50)),
-      vy: -140,
-      size: 3,
-      color: '#eab308',
-      maxLife: 0.42,
-      gravity: 650,
+      x: hero.x + hero.w / 2 + hero.facing * 4,
+      y: muzzleY - 1,
+      vx: -hero.facing * (65 + ((sim.elapsedSec * 100) % 55)),
+      vy: -145,
+      size: 3.2,
+      color: '#facc15',
+      maxLife: 0.44,
+      gravity: 660,
       kind: 'casing',
     });
   }
@@ -714,7 +764,7 @@ export function throwHeroGrenade(sim: WorldSim): boolean {
   if (hero.dead || hero.grenades <= 0 || hero.grenadeCooldown > 0) return false;
   hero.grenades -= 1;
   hero.grenadeCooldown = 0.55;
-  hero.grenadeAnimTimer = 0.24;
+  hero.grenadeAnimTimer = 0.34;
   const dmg = Math.round(115 * sim.config.weaponDamageScale);
   spawnGrenade(
     sim,
@@ -856,11 +906,32 @@ export function stepWorldSim(sim: WorldSim, rawDt: number, input: InputState): v
   if (moveAxis > 0.1) hero.facing = 1;
   else if (moveAxis < -0.1) hero.facing = -1;
 
-  const maxSpeed = hero.crouching ? HERO_CROUCH_SPEED : HERO_SPEED;
+  const speedScale = input.walkHeld && !hero.crouching ? 0.55 : 1;
+  const maxSpeed = (hero.crouching ? HERO_CROUCH_SPEED : HERO_SPEED) * speedScale;
   if (hero.hurtTimer <= 0.05) {
     hero.vx = moveAxis * maxSpeed;
   }
+  const prevWalkDist = hero.walkCycleDist;
   hero.walkCycleDist += Math.abs(hero.vx * dt);
+
+  // Subtle footstep dust puffs on sprint strides
+  if (
+    hero.grounded &&
+    !hero.crouching &&
+    Math.abs(hero.vx) > HERO_SPEED * 0.72 &&
+    Math.floor(prevWalkDist / 52) !== Math.floor(hero.walkCycleDist / 52)
+  ) {
+    spawnParticle(sim, {
+      x: hero.x + hero.w / 2 - hero.facing * 8,
+      y: hero.y + hero.h - 2,
+      vx: -hero.facing * 45,
+      vy: -22,
+      size: 4.5,
+      color: '#a8a29e',
+      maxLife: 0.24,
+      kind: 'smoke',
+    });
+  }
 
   // Coyote time & jump buffer
   if (hero.grounded) {
@@ -921,6 +992,18 @@ export function stepWorldSim(sim: WorldSim, rawDt: number, input: InputState): v
           hero.scaleY = 0.8;
           hero.landTimer = 0.1;
           sim.events.push({ type: 'land' });
+          for (let i = 0; i < 4; i++) {
+            spawnParticle(sim, {
+              x: hero.x + hero.w / 2 + (i - 1.5) * 8,
+              y: plat.y - 2,
+              vx: (i - 1.5) * 48,
+              vy: -24,
+              size: 4.5,
+              color: '#a8a29e',
+              maxLife: 0.22,
+              kind: 'smoke',
+            });
+          }
         }
         hero.y = plat.y - hero.h;
         hero.vy = 0;
@@ -940,13 +1023,16 @@ export function stepWorldSim(sim: WorldSim, rawDt: number, input: InputState): v
     throwHeroGrenade(sim);
   }
 
-  // Hero animation state machine
+  // Hero animation state machine (supports walk, run, run+shoot, jump, fall, crouch, reload, grenade, hurt, death)
+  const absVx = Math.abs(hero.vx);
   if (hero.hurtTimer > 0) hero.anim = 'hurt';
   else if (hero.grenadeAnimTimer > 0) hero.anim = 'grenade';
   else if (!hero.grounded) hero.anim = hero.vy < 0 ? 'jump' : 'fall';
   else if (hero.landTimer > 0) hero.anim = 'land';
   else if (hero.crouching) hero.anim = hero.shootAnimTimer > 0 ? 'crouch_shoot' : 'crouch';
-  else if (Math.abs(hero.vx) > 20) hero.anim = 'run';
+  else if (absVx > HERO_SPEED * 0.72) hero.anim = 'run';
+  else if (absVx > 15) hero.anim = 'walk';
+  else if (hero.reloading) hero.anim = 'reload';
   else if (hero.shootAnimTimer > 0) hero.anim = 'shoot';
   else hero.anim = 'idle';
 

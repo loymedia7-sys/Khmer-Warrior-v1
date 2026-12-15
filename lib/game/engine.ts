@@ -2,6 +2,7 @@ import { audioManager } from './audio';
 import { getMissionById } from './levels';
 import { renderWorld, VIEWPORT_H, VIEWPORT_W } from './renderer';
 import { createWorldSim, DEFAULT_GAME_CONFIG, stepWorldSim, WorldSim } from './rules';
+import { onSpritesReady, preloadGameSprites } from './sprites';
 import {
   GameState,
   GlobalGameConfig,
@@ -28,6 +29,7 @@ export class KhmerGameEngine {
   private hudThrottle = 0;
   private state: GameState = 'title';
   private resizeObserver: ResizeObserver | null = null;
+  private unsubSprites: (() => void) | null = null;
 
   private keysHeld = new Set<string>();
   private jumpJustPressed = false;
@@ -94,6 +96,13 @@ export class KhmerGameEngine {
       });
       this.resizeObserver.observe(this.canvas.parentElement);
     }
+
+    preloadGameSprites();
+    this.unsubSprites = onSpritesReady(() => {
+      if (this.state !== 'playing') {
+        this.renderCurrentFrame();
+      }
+    });
 
     this.renderCurrentFrame();
     this.emitHud();
@@ -255,6 +264,7 @@ export class KhmerGameEngine {
     this.canvas.removeEventListener('mousedown', this.boundMouseDown);
     window.removeEventListener('mouseup', this.boundMouseUp);
     this.resizeObserver?.disconnect();
+    this.unsubSprites?.();
   }
 
   private renderCurrentFrame(): void {
@@ -335,6 +345,7 @@ export class KhmerGameEngine {
       selectWeaponSlot: this.selectWeaponSlot,
       joyX: this.touchJoyX,
       joyY: this.touchJoyY,
+      walkHeld: this.keysHeld.has('ShiftLeft') || this.keysHeld.has('ShiftRight'),
     };
 
     // Reset single-frame edges
