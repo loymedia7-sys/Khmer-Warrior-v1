@@ -803,6 +803,7 @@ export function buildRunSummary(sim: WorldSim, victory: boolean): RunSummary {
     progressPercent: victory ? 100 : progressPercent,
     bossHpPercent: victory ? 0 : bossHpPercent,
     damageTaken: sim.damageTaken,
+    weaponUsed: sim.hero.weaponId,
   };
 }
 

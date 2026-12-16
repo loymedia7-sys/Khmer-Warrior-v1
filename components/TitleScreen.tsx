@@ -2,8 +2,10 @@
 
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   Crosshair,
+  Home,
   LogIn,
   LogOut,
   Map,
@@ -22,6 +24,7 @@ interface TitleScreenProps {
   userName: string | null;
   isAdmin: boolean;
   announcements: AnnouncementRecord[];
+  activeMissionOverride?: { id: number; name: string; subtitle: string };
   onPlay: () => void;
   onOpenMissions: () => void;
   onOpenArmory: () => void;
@@ -38,19 +41,24 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   userName,
   isAdmin,
   announcements,
+  activeMissionOverride,
   onPlay,
   onOpenMissions,
   onOpenArmory,
   onOpenLeaderboard,
   onOpenSettings,
-  onOpenAdmin,
   onSignIn,
   onSignOut,
 }) => {
-  const activeMission = getMissionById(progress.currentMission);
+  const baseMission = getMissionById(progress.currentMission);
+  const activeMission = activeMissionOverride ?? {
+    id: baseMission.id,
+    name: baseMission.name,
+    subtitle: baseMission.subtitle,
+  };
 
   return (
-    <div className="fixed inset-0 z-20 flex flex-col justify-between overflow-hidden bg-[#0b130f]">
+    <div className="absolute inset-0 z-20 flex flex-col justify-between overflow-hidden bg-[#0b130f]">
       {/* Illustrated Key-Art Backdrop with calm left negative space */}
       <div className="pointer-events-none absolute inset-0">
         <Image
@@ -65,32 +73,38 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="absolute inset-0 bg-gradient-to-t from-[#09120e]/90 via-transparent to-[#09120e]/40" />
       </div>
 
-      {/* Top utility corner: Account + Coins (no website navbar) */}
-      <div className="relative z-10 flex items-center justify-between px-5 pt-4 sm:px-10 sm:pt-6">
-        <div className="flex items-center gap-3 text-xs font-medium text-stone-300">
+      {/* Top utility corner: Home Link + Coins + Account */}
+      <div className="relative z-10 flex items-center justify-between px-4 pt-3 sm:px-10 sm:pt-6">
+        <div className="flex items-center gap-2.5 sm:gap-3 text-xs font-medium text-stone-300">
+          <Link
+            href="/home"
+            className="inline-flex items-center gap-1.5 border border-stone-700/80 bg-[#121e18]/90 px-2.5 py-1.5 text-xs font-semibold text-stone-200 hover:border-amber-500/60 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0"
+          >
+            <Home className="h-3.5 w-3.5 text-amber-400" />
+            Home
+          </Link>
           <span className="font-mono tabular-nums text-amber-400 font-bold">
             {progress.coins.toLocaleString()} Coins
           </span>
-          <span aria-hidden="true" className="text-stone-600">·</span>
-          <span className="font-mono tabular-nums text-stone-300">
+          <span aria-hidden="true" className="hidden sm:inline text-stone-600">·</span>
+          <span className="hidden sm:inline font-mono tabular-nums text-stone-300">
             Best {progress.bestScore.toLocaleString()}
           </span>
-          <span aria-hidden="true" className="hidden sm:inline text-stone-600">·</span>
-          <span className="hidden sm:inline text-stone-400">
+          <span aria-hidden="true" className="hidden md:inline text-stone-600">·</span>
+          <span className="hidden md:inline text-stone-400">
             Missions {progress.completedMissions.length}/5
           </span>
         </div>
 
         <div className="flex items-center gap-2">
           {isAdmin && (
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              className="inline-flex items-center gap-1.5 border border-red-500/60 bg-[#1d1112]/90 px-3 py-2 text-xs font-semibold text-red-200 hover:bg-red-950/90 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1.5 border border-red-500/60 bg-[#1d1112]/90 px-3 py-2 text-xs font-semibold text-red-200 hover:bg-red-950/90 transition-colors whitespace-nowrap shrink-0"
             >
               <Shield className="h-3.5 w-3.5" />
               Admin
-            </button>
+            </Link>
           )}
           {userEmail ? (
             <button
@@ -117,21 +131,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
       {/* Main Left-Third Title Emblem & Primary CTA */}
       <main className="relative z-10 flex flex-1 flex-col justify-center px-6 sm:px-12 lg:px-16 max-w-xl">
-        {/* Custom Inline SVG Khmer Warrior Emblem & Title Lockup */}
         <svg
           viewBox="0 0 460 150"
           role="img"
           aria-label="Khmer Warrior"
-          className="w-full max-w-[430px] drop-shadow-[0_6px_18px_rgba(0,0,0,0.85)]"
+          className="w-full max-w-[360px] sm:max-w-[430px] drop-shadow-[0_6px_18px_rgba(0,0,0,0.85)]"
         >
-          {/* Golden Angkor lotus crest */}
           <path
             d="M28 24 L38 6 L48 24 L56 14 L62 28 L14 28 L20 14 Z"
             fill="#eab308"
             stroke="#1c1917"
             strokeWidth="2"
           />
-          {/* Crimson checkered Krama accent bar */}
           <rect x="74" y="16" width="140" height="6" fill="#b91c1c" />
           <rect x="90" y="16" width="14" height="6" fill="#f8fafc" />
           <rect x="118" y="16" width="14" height="6" fill="#f8fafc" />
@@ -183,12 +194,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         )}
 
         {/* Primary CTA + Compact Action Row */}
-        <div className="mt-6 flex flex-col gap-3 max-w-sm">
+        <div className="mt-5 sm:mt-6 flex flex-col gap-2.5 sm:gap-3 max-w-sm">
           <button
             type="button"
             data-start="true"
             onClick={onPlay}
-            className="flex w-full items-center justify-center gap-3 border-2 border-amber-300 bg-amber-500 px-6 py-3.5 font-display text-2xl font-bold tracking-wider text-stone-950 shadow-[0_8px_24px_rgba(0,0,0,0.65)] hover:bg-amber-400 active:translate-y-0.5 transition-all cursor-pointer whitespace-nowrap"
+            className="flex w-full items-center justify-center gap-3 border-2 border-amber-300 bg-amber-500 px-6 py-3 sm:py-3.5 font-display text-2xl font-bold tracking-wider text-stone-950 shadow-[0_8px_24px_rgba(0,0,0,0.65)] hover:bg-amber-400 active:translate-y-0.5 transition-all cursor-pointer whitespace-nowrap"
           >
             <Play className="h-6 w-6 fill-stone-950" />
             {progress.completedMissions.length > 0 ? `Continue Mission ${activeMission.id}` : 'Play Mission 1'}
@@ -198,7 +209,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button
               type="button"
               onClick={onOpenMissions}
-              className="flex items-center justify-center gap-2 border border-stone-600/80 bg-[#121e18]/92 px-4 py-2.5 text-sm font-semibold text-stone-100 hover:border-amber-400 hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap"
+              className="flex items-center justify-center gap-2 border border-stone-600/80 bg-[#121e18]/92 px-4 py-2 sm:py-2.5 text-sm font-semibold text-stone-100 hover:border-amber-400 hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Map className="h-4 w-4 text-amber-400" />
               Missions
@@ -206,15 +217,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button
               type="button"
               onClick={onOpenArmory}
-              className="flex items-center justify-center gap-2 border border-stone-600/80 bg-[#121e18]/92 px-4 py-2.5 text-sm font-semibold text-stone-100 hover:border-amber-400 hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap"
+              className="flex items-center justify-center gap-2 border border-stone-600/80 bg-[#121e18]/92 px-4 py-2 sm:py-2.5 text-sm font-semibold text-stone-100 hover:border-amber-400 hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Crosshair className="h-4 w-4 text-amber-400" />
-              Armory & Hero
+              Armory &amp; Hero
             </button>
             <button
               type="button"
               onClick={onOpenLeaderboard}
-              className="flex items-center justify-center gap-2 border border-stone-600/80 bg-[#121e18]/92 px-4 py-2.5 text-sm font-semibold text-stone-100 hover:border-amber-400 hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap"
+              className="flex items-center justify-center gap-2 border border-stone-600/80 bg-[#121e18]/92 px-4 py-2 sm:py-2.5 text-sm font-semibold text-stone-100 hover:border-amber-400 hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Trophy className="h-4 w-4 text-amber-400" />
               Leaderboard
@@ -222,7 +233,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="flex items-center justify-center gap-2 border border-stone-600/80 bg-[#121e18]/92 px-4 py-2.5 text-sm font-semibold text-stone-100 hover:border-amber-400 hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap"
+              className="flex items-center justify-center gap-2 border border-stone-600/80 bg-[#121e18]/92 px-4 py-2 sm:py-2.5 text-sm font-semibold text-stone-100 hover:border-amber-400 hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Settings className="h-4 w-4 text-amber-400" />
               Settings
@@ -232,12 +243,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       </main>
 
       {/* Flat Borderless Control Hint in Bottom Safe Margin */}
-      <div className="relative z-10 px-14 pb-4 sm:px-16 sm:pb-5 text-center text-xs text-stone-400">
+      <div className="relative z-10 px-10 pb-3 sm:px-16 sm:pb-5 text-center text-xs text-stone-400">
         <span className="hidden sm:inline">
           A / D Move · W / Space Jump · S Crouch · J / Click Shoot · K Grenade · Q / E Weapon · R Reload · Esc Pause
         </span>
         <span className="sm:hidden">
-          Touch Joystick Move · Tap Fire, Jump &amp; Grenade · Landscape Recommended
+          Touch Joystick Move · Tap Fire, Jump &amp; Grenade · Auto-Landscape Active
         </span>
       </div>
     </div>

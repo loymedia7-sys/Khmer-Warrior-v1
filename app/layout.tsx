@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Barlow_Condensed, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { AuthProvider } from '@/components/AuthProvider';
 import './globals.css';
 
 const displayFont = Barlow_Condensed({
@@ -59,13 +60,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${displayFont.variable} ${bodyFont.variable} ${monoFont.variable}`}
     >
       <body
         suppressHydrationWarning
-        className="bg-[#0b130f] text-stone-100 font-sans antialiased overflow-hidden select-none"
+        className="bg-[#0b130f] text-stone-100 font-sans antialiased overflow-x-hidden"
       >
-        {children}
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

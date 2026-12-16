@@ -1,7 +1,19 @@
 'use client';
 
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  browserLocalPersistence,
+  createUserWithEmailAndPassword,
+  getAuth,
+  GoogleAuthProvider,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  setPersistence,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  updateProfile,
+} from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
@@ -25,11 +37,31 @@ async function testConnection(): Promise<void> {
 }
 
 if (typeof window !== 'undefined') {
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
   testConnection();
 }
 
 export async function signInWithGoogle() {
   return signInWithPopup(auth, googleProvider);
+}
+
+export async function loginWithEmail(email: string, password: string) {
+  return signInWithEmailAndPassword(auth, email.trim(), password);
+}
+
+export async function registerWithEmail(email: string, password: string, username: string) {
+  const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  if (cred.user && username.trim()) {
+    await updateProfile(cred.user, { displayName: username.trim() }).catch(() => {});
+  }
+  if (cred.user) {
+    sendEmailVerification(cred.user).catch(() => {});
+  }
+  return cred;
+}
+
+export async function resetPasswordEmail(email: string) {
+  return sendPasswordResetEmail(auth, email.trim());
 }
 
 export async function logOut() {

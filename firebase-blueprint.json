@@ -2,310 +2,401 @@
   "entities": {
     "UserAccount": {
       "title": "UserAccount",
-      "description": "Private player account metadata including email PII and RBAC role.",
+      "description": "Private player account metadata including email PII, unique playerId, status, and RBAC role.",
       "type": "object",
       "properties": {
-        "uid": {
-          "type": "string",
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "displayName": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 60
-        },
-        "email": {
-          "type": "string",
-          "maxLength": 160
-        },
-        "avatar": {
-          "type": "string",
-          "maxLength": 200
-        },
-        "role": {
-          "type": "string",
-          "enum": ["player", "admin"]
-        },
-        "suspended": {
-          "type": "boolean"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerId": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "email": { "type": "string", "maxLength": 160 },
+        "avatar": { "type": "string", "maxLength": 240 },
+        "role": { "type": "string", "enum": ["player", "admin", "super_admin"] },
+        "status": { "type": "string", "enum": ["active", "inactive", "banned"] },
+        "suspended": { "type": "boolean" },
+        "acceptedTermsAt": { "type": "string", "format": "date-time" },
+        "lastLoginAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["uid", "displayName", "email", "role", "suspended", "createdAt", "updatedAt"]
+      "required": ["uid", "playerId", "username", "displayName", "email", "role", "status", "suspended", "createdAt", "updatedAt"]
     },
     "PlayerProfile": {
       "title": "PlayerProfile",
       "description": "Player campaign progress, coin balance, unlocked weapons, upgrades, and Khmer hero customization.",
       "type": "object",
       "properties": {
-        "uid": {
-          "type": "string",
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "displayName": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 60
-        },
-        "coins": {
-          "type": "number"
-        },
-        "bestScore": {
-          "type": "number"
-        },
-        "currentMission": {
-          "type": "number"
-        },
-        "completedMissions": {
-          "type": "array"
-        },
-        "unlockedWeapons": {
-          "type": "array"
-        },
-        "weaponLevels": {
-          "type": "object"
-        },
-        "unlockedOutfits": {
-          "type": "array"
-        },
-        "equippedOutfit": {
-          "type": "string",
-          "maxLength": 40
-        },
-        "equippedHair": {
-          "type": "string",
-          "maxLength": 40
-        },
-        "equippedWeaponSkin": {
-          "type": "string",
-          "maxLength": 40
-        },
-        "totalKills": {
-          "type": "number"
-        },
-        "villagersRescued": {
-          "type": "number"
-        },
-        "gamesPlayed": {
-          "type": "number"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "coins": { "type": "number" },
+        "bestScore": { "type": "number" },
+        "currentMission": { "type": "number" },
+        "completedMissions": { "type": "array" },
+        "unlockedWeapons": { "type": "array" },
+        "weaponLevels": { "type": "object" },
+        "unlockedOutfits": { "type": "array" },
+        "equippedOutfit": { "type": "string", "maxLength": 40 },
+        "equippedHair": { "type": "string", "maxLength": 40 },
+        "equippedWeaponSkin": { "type": "string", "maxLength": 40 },
+        "totalKills": { "type": "number" },
+        "villagersRescued": { "type": "number" },
+        "gamesPlayed": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
-        "uid",
-        "displayName",
-        "coins",
-        "bestScore",
-        "currentMission",
-        "completedMissions",
-        "unlockedWeapons",
-        "weaponLevels",
-        "unlockedOutfits",
-        "equippedOutfit",
-        "equippedHair",
-        "equippedWeaponSkin",
-        "totalKills",
-        "villagersRescued",
-        "gamesPlayed",
-        "createdAt",
-        "updatedAt"
+        "uid", "displayName", "coins", "bestScore", "currentMission", "completedMissions",
+        "unlockedWeapons", "weaponLevels", "unlockedOutfits", "equippedOutfit", "equippedHair",
+        "equippedWeaponSkin", "totalKills", "villagersRescued", "gamesPlayed", "createdAt", "updatedAt"
       ]
+    },
+    "PlayerStats": {
+      "title": "PlayerStats",
+      "description": "Extended gameplay statistics, weapon/outfit usage counters, playtime, and death metrics per player.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerId": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "avatar": { "type": "string", "maxLength": 240 },
+        "totalPlaytimeSec": { "type": "number" },
+        "totalScore": { "type": "number" },
+        "totalCoins": { "type": "number" },
+        "currentLevel": { "type": "number" },
+        "completedMissions": { "type": "array" },
+        "highestMission": { "type": "number" },
+        "deaths": { "type": "number" },
+        "selectedOutfit": { "type": "string", "maxLength": 40 },
+        "selectedWeapon": { "type": "string", "maxLength": 40 },
+        "gamesPlayed": { "type": "number" },
+        "totalKills": { "type": "number" },
+        "villagersRescued": { "type": "number" },
+        "weaponUsage": { "type": "object" },
+        "outfitUsage": { "type": "object" },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "playerId", "username", "avatar", "totalPlaytimeSec", "totalScore", "totalCoins",
+        "currentLevel", "completedMissions", "highestMission", "deaths", "selectedOutfit",
+        "selectedWeapon", "gamesPlayed", "totalKills", "villagersRescued", "weaponUsage",
+        "outfitUsage", "lastActiveAt", "createdAt", "updatedAt"
+      ]
+    },
+    "LivePlayer": {
+      "title": "LivePlayer",
+      "description": "Real-time heartbeat presence record for active players in /game-play.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerId": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "username": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "avatar": { "type": "string", "maxLength": 240 },
+        "currentMission": { "type": "number" },
+        "missionName": { "type": "string", "maxLength": 60 },
+        "currentScore": { "type": "number" },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "sessionStartedAt": { "type": "string", "format": "date-time" },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "deviceType": { "type": "string", "enum": ["Desktop", "Tablet", "Mobile"] },
+        "state": { "type": "string", "enum": ["title", "playing", "paused", "gameover"] }
+      },
+      "required": [
+        "uid", "playerId", "username", "avatar", "currentMission", "missionName",
+        "currentScore", "sessionId", "sessionStartedAt", "lastSeenAt", "deviceType", "state"
+      ]
+    },
+    "GameSession": {
+      "title": "GameSession",
+      "description": "Completed or abandoned gameplay session log for analytics and player activity history.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerId": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "username": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "missionId": { "type": "number" },
+        "missionName": { "type": "string", "maxLength": 60 },
+        "weaponId": { "type": "string", "maxLength": 40 },
+        "outfitId": { "type": "string", "maxLength": 40 },
+        "score": { "type": "number" },
+        "coinsEarned": { "type": "number" },
+        "kills": { "type": "number" },
+        "deaths": { "type": "number" },
+        "villagersRescued": { "type": "number" },
+        "durationSec": { "type": "number" },
+        "outcome": { "type": "string", "enum": ["victory", "defeat", "abandoned"] },
+        "deviceType": { "type": "string", "enum": ["Desktop", "Tablet", "Mobile"] },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "playerId", "username", "missionId", "missionName", "weaponId", "outfitId",
+        "score", "coinsEarned", "kills", "deaths", "villagersRescued", "durationSec",
+        "outcome", "deviceType", "startedAt", "endedAt", "createdAt"
+      ]
+    },
+    "MissionProgressRecord": {
+      "title": "MissionProgressRecord",
+      "description": "Per-player, per-mission completion, deaths, and best clear metrics.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "missionId": { "type": "number" },
+        "missionName": { "type": "string", "maxLength": 60 },
+        "attempts": { "type": "number" },
+        "completions": { "type": "number" },
+        "deaths": { "type": "number" },
+        "bestScore": { "type": "number" },
+        "bestClearTimeSec": { "type": "number" },
+        "lastPlayedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "missionId", "missionName", "attempts", "completions", "deaths",
+        "bestScore", "bestClearTimeSec", "lastPlayedAt", "createdAt", "updatedAt"
+      ]
+    },
+    "ScoreRecord": {
+      "title": "ScoreRecord",
+      "description": "Individual run score record for player activity and moderation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "avatar": { "type": "string", "maxLength": 240 },
+        "missionId": { "type": "number" },
+        "missionName": { "type": "string", "maxLength": 60 },
+        "score": { "type": "number" },
+        "coinsEarned": { "type": "number" },
+        "kills": { "type": "number" },
+        "clearTimeSec": { "type": "number" },
+        "weaponId": { "type": "string", "maxLength": 40 },
+        "outfitId": { "type": "string", "maxLength": 40 },
+        "flagged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "username", "avatar", "missionId", "missionName", "score", "coinsEarned",
+        "kills", "clearTimeSec", "weaponId", "outfitId", "flagged", "createdAt"
+      ]
+    },
+    "CoinTransaction": {
+      "title": "CoinTransaction",
+      "description": "Append-only ledger of player coin earnings, purchases, and admin adjustments.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["mission_reward", "pickup", "armory_purchase", "admin_grant", "admin_deduct", "initial_bonus", "progress_reset"] },
+        "amount": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 200 },
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "type", "amount", "balanceAfter", "reason", "actorUid", "createdAt"]
+    },
+    "LoginHistoryEntry": {
+      "title": "LoginHistoryEntry",
+      "description": "Player authentication event log.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "provider": { "type": "string", "enum": ["google", "password"] },
+        "deviceType": { "type": "string", "enum": ["Desktop", "Tablet", "Mobile"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "provider", "deviceType", "createdAt"]
     },
     "LeaderboardEntry": {
       "title": "LeaderboardEntry",
       "description": "Public mission score record without PII.",
       "type": "object",
       "properties": {
-        "uid": {
-          "type": "string",
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "displayName": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 60
-        },
-        "score": {
-          "type": "number"
-        },
-        "missionId": {
-          "type": "number"
-        },
-        "missionName": {
-          "type": "string",
-          "maxLength": 60
-        },
-        "kills": {
-          "type": "number"
-        },
-        "villagersRescued": {
-          "type": "number"
-        },
-        "clearTimeSec": {
-          "type": "number"
-        },
-        "outfitId": {
-          "type": "string",
-          "maxLength": 40
-        },
-        "isPublic": {
-          "type": "boolean"
-        },
-        "flagged": {
-          "type": "boolean"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "avatar": { "type": "string", "maxLength": 240 },
+        "score": { "type": "number" },
+        "missionId": { "type": "number" },
+        "missionName": { "type": "string", "maxLength": 60 },
+        "kills": { "type": "number" },
+        "villagersRescued": { "type": "number" },
+        "clearTimeSec": { "type": "number" },
+        "outfitId": { "type": "string", "maxLength": 40 },
+        "isPublic": { "type": "boolean" },
+        "flagged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": [
-        "uid",
-        "displayName",
-        "score",
-        "missionId",
-        "missionName",
-        "kills",
-        "villagersRescued",
-        "clearTimeSec",
-        "outfitId",
-        "isPublic",
-        "flagged",
-        "createdAt"
+        "uid", "displayName", "score", "missionId", "missionName", "kills",
+        "villagersRescued", "clearTimeSec", "outfitId", "isPublic", "flagged", "createdAt"
       ]
+    },
+    "MissionConfig": {
+      "title": "MissionConfig",
+      "description": "Admin-managed mission overrides merged onto game mission definitions.",
+      "type": "object",
+      "properties": {
+        "missionId": { "type": "number" },
+        "code": { "type": "string", "maxLength": 20 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "objectiveText": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "rewardCoins": { "type": "number" },
+        "difficulty": { "type": "number" },
+        "enabled": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["missionId", "code", "name", "subtitle", "description", "objectiveText", "rewardCoins", "difficulty", "enabled", "updatedBy", "updatedAt"]
+    },
+    "WeaponConfig": {
+      "title": "WeaponConfig",
+      "description": "Admin-managed weapon metadata, pricing, and availability.",
+      "type": "object",
+      "properties": {
+        "weaponId": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "shortName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "unlockCost": { "type": "number" },
+        "upgradeCostBase": { "type": "number" },
+        "damage": { "type": "number" },
+        "requiredMission": { "type": "number" },
+        "enabled": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["weaponId", "name", "shortName", "role", "unlockCost", "upgradeCostBase", "damage", "requiredMission", "enabled", "updatedBy", "updatedAt"]
+    },
+    "OutfitConfig": {
+      "title": "OutfitConfig",
+      "description": "Admin-managed character outfit pricing and availability.",
+      "type": "object",
+      "properties": {
+        "outfitId": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "unlockCost": { "type": "number" },
+        "requiredMission": { "type": "number" },
+        "enabled": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["outfitId", "name", "description", "unlockCost", "requiredMission", "enabled", "updatedBy", "updatedAt"]
+    },
+    "PlayerReport": {
+      "title": "PlayerReport",
+      "description": "Player or system moderation report reviewed by admins.",
+      "type": "object",
+      "properties": {
+        "targetUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetUsername": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "reporterUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUsername": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "category": { "type": "string", "enum": ["score_anomaly", "cheating", "harassment", "other"] },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["open", "investigating", "resolved", "dismissed"] },
+        "resolutionNote": { "type": "string", "maxLength": 400 },
+        "resolvedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUid", "targetUsername", "reporterUid", "reporterUsername", "category", "reason", "status", "resolutionNote", "resolvedBy", "createdAt", "updatedAt"]
     },
     "GameConfig": {
       "title": "GameConfig",
       "description": "Global admin-controlled gameplay parameters.",
       "type": "object",
       "properties": {
-        "difficultyMultiplier": {
-          "type": "number"
-        },
-        "startingCoins": {
-          "type": "number"
-        },
-        "heroMaxHp": {
-          "type": "number"
-        },
-        "startingGrenades": {
-          "type": "number"
-        },
-        "weaponDamageScale": {
-          "type": "number"
-        },
-        "updatedBy": {
-          "type": "string",
-          "maxLength": 128
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "difficultyMultiplier": { "type": "number" },
+        "startingCoins": { "type": "number" },
+        "heroMaxHp": { "type": "number" },
+        "startingGrenades": { "type": "number" },
+        "weaponDamageScale": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "difficultyMultiplier",
-        "startingCoins",
-        "heroMaxHp",
-        "startingGrenades",
-        "weaponDamageScale",
-        "updatedBy",
-        "updatedAt"
-      ]
+      "required": ["difficultyMultiplier", "startingCoins", "heroMaxHp", "startingGrenades", "weaponDamageScale", "updatedBy", "updatedAt"]
     },
     "Announcement": {
       "title": "Announcement",
       "description": "Game news and event banners managed by admins.",
       "type": "object",
       "properties": {
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 120
-        },
-        "body": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 500
-        },
-        "active": {
-          "type": "boolean"
-        },
-        "authorUid": {
-          "type": "string",
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "active": { "type": "boolean" },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["title", "body", "active", "authorUid", "createdAt", "updatedAt"]
     },
-    "AdminRecord": {
-      "title": "AdminRecord",
-      "description": "Trusted admin role assignment document keyed by UID.",
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted administrator role assignment managed exclusively by Super Admins.",
       "type": "object",
       "properties": {
-        "uid": {
-          "type": "string",
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "grantedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "username": { "type": "string", "maxLength": 60 },
+        "role": { "type": "string", "enum": ["super_admin", "admin"] },
+        "grantedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "username", "role", "grantedBy", "grantedAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Legacy trusted admin role lookup document keyed by UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "grantedAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable administrative audit log recording every moderation and configuration action.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "targetLabel": { "type": "string", "maxLength": 120 },
+        "details": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetUid", "targetLabel", "details", "createdAt"]
     }
   },
   "firestore": {
-    "/users/{userId}": {
-      "schema": { "$ref": "#/entities/UserAccount" },
-      "description": "Private user account records with PII isolated to owner and admins."
-    },
-    "/player_profiles/{userId}": {
-      "schema": { "$ref": "#/entities/PlayerProfile" },
-      "description": "Player campaign progress, coin balance, unlocked weapons, and Khmer hero customization."
-    },
-    "/leaderboard/{entryId}": {
-      "schema": { "$ref": "#/entities/LeaderboardEntry" },
-      "description": "Public mission leaderboard scores without PII."
-    },
-    "/game_config/{configId}": {
-      "schema": { "$ref": "#/entities/GameConfig" },
-      "description": "Global admin-managed gameplay tuning parameters."
-    },
-    "/announcements/{announcementId}": {
-      "schema": { "$ref": "#/entities/Announcement" },
-      "description": "Admin-published game announcements."
-    },
-    "/admins/{adminUid}": {
-      "schema": { "$ref": "#/entities/AdminRecord" },
-      "description": "Trusted admin role lookup documents."
-    }
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserAccount" }, "description": "Private user accounts with PII isolated to owner and admins." },
+    "/player_profiles/{userId}": { "schema": { "$ref": "#/entities/PlayerProfile" }, "description": "Player campaign progress, coins, unlocked weapons, and hero customization." },
+    "/player_stats/{userId}": { "schema": { "$ref": "#/entities/PlayerStats" }, "description": "Player lifetime statistics, playtime, deaths, and usage telemetry." },
+    "/live_players/{userId}": { "schema": { "$ref": "#/entities/LivePlayer" }, "description": "Real-time heartbeat presence for active players." },
+    "/game_sessions/{sessionId}": { "schema": { "$ref": "#/entities/GameSession" }, "description": "Game session logs for analytics and activity history." },
+    "/mission_progress/{recordId}": { "schema": { "$ref": "#/entities/MissionProgressRecord" }, "description": "Per-mission player attempts, clears, deaths, and best clear times." },
+    "/score_records/{recordId}": { "schema": { "$ref": "#/entities/ScoreRecord" }, "description": "Detailed score run records." },
+    "/coin_transactions/{txId}": { "schema": { "$ref": "#/entities/CoinTransaction" }, "description": "Append-only coin transaction history." },
+    "/login_history/{entryId}": { "schema": { "$ref": "#/entities/LoginHistoryEntry" }, "description": "Player login audit events." },
+    "/leaderboard/{entryId}": { "schema": { "$ref": "#/entities/LeaderboardEntry" }, "description": "Public mission leaderboard scores without PII." },
+    "/missions/{missionId}": { "schema": { "$ref": "#/entities/MissionConfig" }, "description": "Admin-managed mission configurations." },
+    "/weapons/{weaponId}": { "schema": { "$ref": "#/entities/WeaponConfig" }, "description": "Admin-managed weapon settings and pricing." },
+    "/outfits/{outfitId}": { "schema": { "$ref": "#/entities/OutfitConfig" }, "description": "Admin-managed outfit settings and pricing." },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/PlayerReport" }, "description": "Moderation reports queue." },
+    "/game_config/{configId}": { "schema": { "$ref": "#/entities/GameConfig" }, "description": "Global admin-managed gameplay parameters." },
+    "/announcements/{announcementId}": { "schema": { "$ref": "#/entities/Announcement" }, "description": "Admin-published announcements." },
+    "/admin_users/{adminUid}": { "schema": { "$ref": "#/entities/AdminUser" }, "description": "Role-based admin assignments (super_admin and admin)." },
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Legacy trusted admin lookup documents." },
+    "/admin_logs/{logId}": { "schema": { "$ref": "#/entities/AdminLog" }, "description": "Immutable admin audit log." }
   }
 }

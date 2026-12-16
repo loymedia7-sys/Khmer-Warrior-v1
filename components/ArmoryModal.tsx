@@ -18,12 +18,15 @@ import {
   getWeaponUpgradeCost,
   WEAPON_ORDER,
   WEAPON_SKINS,
-  WEAPONS,
 } from '@/lib/game/weapons';
+import { MergedOutfitItem, MergedWeaponItem } from '@/lib/platform/analytics';
 
 interface ArmoryModalProps {
   progress: PlayerProgressData;
+  weaponCatalog?: Record<WeaponId, MergedWeaponItem>;
+  outfitCatalog?: MergedOutfitItem[];
   onUpdateProgress: (next: PlayerProgressData) => void;
+  onCoinSpent?: (amount: number, reason: string, balanceAfter: number) => void;
   onClose: () => void;
 }
 
@@ -71,7 +74,10 @@ const PREVIEW_ANIM_OPTIONS: { id: PreviewAnimMode; label: string }[] = [
 
 export const ArmoryModal: React.FC<ArmoryModalProps> = ({
   progress,
+  weaponCatalog,
+  outfitCatalog,
   onUpdateProgress,
+  onCoinSpent,
   onClose,
 }) => {
   const [tab, setTab] = useState<'weapons' | 'hero'>('weapons');
@@ -79,7 +85,17 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
   const [previewAnim, setPreviewAnim] = useState<PreviewAnimMode>('run');
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // Live animated Khmer Hero showcase canvas
+  const highestMissionReached = Math.max(
+    1,
+    progress.currentMission,
+    ...progress.completedMissions.map((m) => Math.min(5, m + 1))
+  );
+
+  const outfits: MergedOutfitItem[] =
+    outfitCatalog && outfitCatalog.length > 0
+      ? outfitCatalog
+      : OUTFIT_LIST.map((o) => ({ ...o, requiredMission: 1, enabled: true }));
+
   useEffect(() => {
     preloadGameSprites();
     const canvas = previewCanvasRef.current;
@@ -93,14 +109,12 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
     const drawFrame = (t: number) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Warm jungle pedestal gradient
       const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
       bg.addColorStop(0, '#162f24');
       bg.addColorStop(1, '#0b1410');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Subtle golden temple spotlight behind hero
       ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
       ctx.beginPath();
       ctx.arc(canvas.width / 2, 92, 66, 0, Math.PI * 2);
@@ -111,7 +125,6 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
       ctx.fillStyle = '#3b5c42';
       ctx.fillRect(0, 166, canvas.width, 3);
 
-      // Resolve live animation state & motion curve for selected preview action
       let anim: HeroAnimState = 'idle';
       let bottomY = 103;
       let walkCycle = 0;
@@ -203,55 +216,61 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
     previewAnim,
   ]);
 
-  const handleUnlockWeapon = (id: WeaponId) => {
-    const cost = WEAPONS[id].unlockCost;
+  const handleUnlockWeapon = (id: WeaponId, cost: number, name: string) => {
     if (progress.coins < cost || progress.unlockedWeapons.includes(id)) return;
+    const balanceAfter = progress.coins - cost;
     onUpdateProgress({
       ...progress,
-      coins: progress.coins - cost,
+      coins: balanceAfter,
       unlockedWeapons: [...progress.unlockedWeapons, id],
     });
+    if (cost > 0) onCoinSpent?.(cost, `Unlocked weapon: ${name}`, balanceAfter);
     setPreviewWeapon(id);
   };
 
-  const handleUpgradeWeapon = (id: WeaponId) => {
+  const handleUpgradeWeapon = (id: WeaponId, cost: number, name: string) => {
     const level = progress.weaponLevels[id] || 1;
-    if (level >= 5) return;
-    const cost = getWeaponUpgradeCost(id, level);
-    if (progress.coins < cost) return;
+    if (level >= 5 || progress.coins < cost) return;
+    const balanceAfter = progress.coins - cost;
     onUpdateProgress({
       ...progress,
-      coins: progress.coins - cost,
+      coins: balanceAfter,
       weaponLevels: { ...progress.weaponLevels, [id]: level + 1 },
     });
+    if (cost > 0) onCoinSpent?.(cost, `Upgraded ${name} to Lv.${level + 1}`, balanceAfter);
   };
 
-  const handleSelectOrBuyOutfit = (id: OutfitId, cost: number) => {
+  const handleSelectOrBuyOutfit = (id: OutfitId, cost: number, name: string) => {
     if (progress.unlockedOutfits.includes(id)) {
       onUpdateProgress({ ...progress, equippedOutfit: id });
       return;
     }
     if (progress.coins < cost) return;
+    const balanceAfter = progress.coins - cost;
     onUpdateProgress({
       ...progress,
-      coins: progress.coins - cost,
+      coins: balanceAfter,
       unlockedOutfits: [...progress.unlockedOutfits, id],
       equippedOutfit: id,
     });
+    if (cost > 0) onCoinSpent?.(cost, `Unlocked uniform: ${name}`, balanceAfter);
   };
 
   const handleSelectHair = (hairId: HairId) => {
     onUpdateProgress({ ...progress, equippedHair: hairId });
   };
 
-  const handleSelectSkin = (skinId: WeaponSkinId, cost: number) => {
+  const handleSelectSkin = (skinId: WeaponSkinId, cost: number, name: string) => {
     if (progress.equippedWeaponSkin === skinId) return;
     if (cost > 0 && progress.coins < cost && skinId !== 'tactical') return;
+    const spend = skinId === 'tactical' ? 0 : cost;
+    const balanceAfter = Math.max(0, progress.coins - spend);
     onUpdateProgress({
       ...progress,
-      coins: skinId === 'tactical' ? progress.coins : Math.max(0, progress.coins - cost),
+      coins: balanceAfter,
       equippedWeaponSkin: skinId,
     });
+    if (spend > 0) onCoinSpent?.(spend, `Applied weapon finish: ${name}`, balanceAfter);
   };
 
   return (
@@ -259,9 +278,9 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Armory and Hero Customization"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-4"
+      className="absolute inset-0 z-40 flex items-center justify-center bg-black/80 p-4"
     >
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col border border-amber-500/50 bg-[#0e1a14] shadow-2xl">
+      <div className="flex max-h-[90%] w-full max-w-4xl flex-col border border-amber-500/50 bg-[#0e1a14] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-stone-800 px-6 py-4">
           <div className="flex items-center gap-4">
@@ -315,7 +334,7 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
             <div className="mt-3 text-xs text-stone-400">
               Equipped Uniform
               <div className="text-sm font-bold text-stone-100">
-                {OUTFIT_LIST.find((o) => o.id === progress.equippedOutfit)?.name}
+                {outfits.find((o) => o.id === progress.equippedOutfit)?.name}
               </div>
             </div>
             <div className="mt-4 flex md:flex-col gap-2">
@@ -351,10 +370,22 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                 {WEAPON_ORDER.map((id) => {
                   const unlocked = progress.unlockedWeapons.includes(id);
                   const level = progress.weaponLevels[id] || 1;
-                  const stats = getEffectiveWeaponStats(id, level);
-                  const upgradeCost = getWeaponUpgradeCost(id, level);
-                  const canAffordUnlock = progress.coins >= stats.unlockCost;
-                  const canAffordUpgrade = progress.coins >= upgradeCost;
+                  const baseStats = getEffectiveWeaponStats(id, level);
+                  const ov = weaponCatalog?.[id];
+                  const enabled = ov ? ov.enabled : true;
+                  const requiredMission = ov?.requiredMission ?? 1;
+                  const meetsMission = highestMissionReached >= requiredMission;
+                  const displayName = ov?.name ?? baseStats.name;
+                  const displayRole = ov?.role ?? baseStats.role;
+                  const unlockCost = ov ? ov.unlockCost : baseStats.unlockCost;
+                  const upgradeCost = ov
+                    ? Math.round(ov.upgradeCostBase * level)
+                    : getWeaponUpgradeCost(id, level);
+                  const displayDamage = ov
+                    ? Math.round(ov.damage * (1 + (level - 1) * 0.16))
+                    : baseStats.damage;
+                  const canAffordUnlock = enabled && meetsMission && progress.coins >= unlockCost;
+                  const canAffordUpgrade = enabled && progress.coins >= upgradeCost;
 
                   return (
                     <div
@@ -362,7 +393,9 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                       onMouseEnter={() => setPreviewWeapon(id)}
                       onClick={() => setPreviewWeapon(id)}
                       className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 border p-4 transition-colors cursor-pointer ${
-                        previewWeapon === id
+                        !enabled
+                          ? 'border-stone-800 bg-[#0c1410] opacity-60'
+                          : previewWeapon === id
                           ? 'border-amber-400/90 bg-[#182b21]'
                           : 'border-stone-700/90 bg-[#14231b] hover:border-amber-500/50'
                       }`}
@@ -372,28 +405,37 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                         <div>
                           <div className="flex items-center gap-2">
                             <h3 className="font-display text-2xl font-bold text-stone-100">
-                              {stats.name}
+                              {displayName}
                             </h3>
                             <span className="font-mono text-xs text-amber-400">
                               Lv.{level}/5
                             </span>
+                            {!enabled && (
+                              <span className="text-[11px] font-semibold text-red-400">
+                                Disabled
+                              </span>
+                            )}
                           </div>
-                          <div className="text-xs text-stone-400">{stats.role}</div>
+                          <div className="text-xs text-stone-400">{displayRole}</div>
                           <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1 font-mono text-xs text-stone-300 tabular-nums">
-                            <span>DMG {stats.damage}</span>
-                            <span>MAG {stats.magSize}</span>
-                            <span>ROF {Math.round(1000 / stats.fireRateMs)}/s</span>
-                            <span>RELOAD {(stats.reloadMs / 1000).toFixed(1)}s</span>
+                            <span>DMG {displayDamage}</span>
+                            <span>MAG {baseStats.magSize}</span>
+                            <span>ROF {Math.round(1000 / baseStats.fireRateMs)}/s</span>
+                            <span>RELOAD {(baseStats.reloadMs / 1000).toFixed(1)}s</span>
                           </div>
                         </div>
                       </div>
 
                       <div className="shrink-0">
-                        {!unlocked ? (
+                        {!enabled ? (
+                          <span className="inline-flex items-center gap-1 border border-stone-800 bg-stone-950 px-3 py-2 text-xs font-semibold text-stone-500">
+                            <Lock className="h-3.5 w-3.5" /> Unavailable
+                          </span>
+                        ) : !unlocked ? (
                           <button
                             type="button"
                             disabled={!canAffordUnlock}
-                            onClick={() => handleUnlockWeapon(id)}
+                            onClick={() => handleUnlockWeapon(id, unlockCost, displayName)}
                             className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold whitespace-nowrap ${
                               canAffordUnlock
                                 ? 'bg-amber-500 text-stone-950 hover:bg-amber-400 cursor-pointer'
@@ -401,13 +443,15 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                             }`}
                           >
                             <Lock className="h-3.5 w-3.5" />
-                            Unlock · {stats.unlockCost} Coins
+                            {!meetsMission
+                              ? `Requires Mission ${requiredMission}`
+                              : `Unlock · ${unlockCost} Coins`}
                           </button>
                         ) : level < 5 ? (
                           <button
                             type="button"
                             disabled={!canAffordUpgrade}
-                            onClick={() => handleUpgradeWeapon(id)}
+                            onClick={() => handleUpgradeWeapon(id, upgradeCost, displayName)}
                             className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold whitespace-nowrap ${
                               canAffordUpgrade
                                 ? 'bg-emerald-500 text-stone-950 hover:bg-emerald-400 cursor-pointer'
@@ -435,14 +479,18 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                     KHMER TACTICAL UNIFORMS
                   </h3>
                   <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {OUTFIT_LIST.map((o) => {
+                    {outfits.map((o) => {
                       const unlocked = progress.unlockedOutfits.includes(o.id);
                       const equipped = progress.equippedOutfit === o.id;
+                      const meetsMission = highestMissionReached >= o.requiredMission;
+                      const canBuy = o.enabled && meetsMission && progress.coins >= o.unlockCost;
                       return (
                         <div
                           key={o.id}
                           className={`border p-3.5 ${
-                            equipped
+                            !o.enabled && !unlocked
+                              ? 'border-stone-800 bg-[#0c1410] opacity-60'
+                              : equipped
                               ? 'border-amber-400 bg-[#192c22]'
                               : 'border-stone-700 bg-[#14231b]'
                           }`}
@@ -463,14 +511,14 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                           <p className="mt-1 text-xs text-stone-400">{o.description}</p>
                           <button
                             type="button"
-                            disabled={!unlocked && progress.coins < o.unlockCost}
-                            onClick={() => handleSelectOrBuyOutfit(o.id, o.unlockCost)}
+                            disabled={!unlocked && !canBuy}
+                            onClick={() => handleSelectOrBuyOutfit(o.id, o.unlockCost, o.name)}
                             className={`mt-3 w-full py-2 text-xs font-bold ${
                               equipped
                                 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/60'
                                 : unlocked
                                 ? 'bg-amber-500 text-stone-950 hover:bg-amber-400 cursor-pointer'
-                                : progress.coins >= o.unlockCost
+                                : canBuy
                                 ? 'bg-emerald-500 text-stone-950 hover:bg-emerald-400 cursor-pointer'
                                 : 'bg-stone-900 text-stone-500 border border-stone-700 cursor-not-allowed'
                             }`}
@@ -479,6 +527,10 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                               ? 'Equipped'
                               : unlocked
                               ? 'Equip Uniform'
+                              : !o.enabled
+                              ? 'Unavailable'
+                              : !meetsMission
+                              ? `Requires Mission ${o.requiredMission}`
                               : `Unlock · ${o.unlockCost} Coins`}
                           </button>
                         </div>
@@ -528,7 +580,7 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                           key={skin.id}
                           type="button"
                           disabled={!active && !affordable}
-                          onClick={() => handleSelectSkin(skin.id, skin.unlockCost)}
+                          onClick={() => handleSelectSkin(skin.id, skin.unlockCost, skin.name)}
                           className={`border p-3 text-left transition-colors ${
                             active
                               ? 'border-amber-400 bg-[#192c22]'

@@ -349,6 +349,7 @@ export interface RunSummary {
   progressPercent: number;
   bossHpPercent: number;
   damageTaken: number;
+  weaponUsed?: WeaponId;
 }
 
 export interface HudSnapshot {
@@ -381,10 +382,16 @@ export interface HudSnapshot {
   runSummary: RunSummary | null;
 }
 
+export type UserRole = 'player' | 'admin' | 'super_admin';
+export type AccountStatus = 'active' | 'inactive' | 'banned';
+export type DeviceType = 'Desktop' | 'Tablet' | 'Mobile';
+export type AdminRole = 'super_admin' | 'admin';
+
 export interface LeaderboardRecord {
   id: string;
   uid: string;
   displayName: string;
+  avatar?: string;
   score: number;
   missionId: number;
   missionName: string;
@@ -392,6 +399,7 @@ export interface LeaderboardRecord {
   villagersRescued: number;
   clearTimeSec: number;
   outfitId: OutfitId;
+  isPublic?: boolean;
   flagged?: boolean;
   createdAt?: unknown;
 }
@@ -403,14 +411,226 @@ export interface AnnouncementRecord {
   active: boolean;
   authorUid: string;
   createdAt?: unknown;
+  updatedAt?: unknown;
 }
 
 export interface UserAccountRecord {
   id: string;
   uid: string;
+  playerId?: string;
+  username?: string;
   displayName: string;
   email: string;
-  role: 'player' | 'admin';
+  avatar?: string;
+  role: UserRole;
+  status?: AccountStatus;
   suspended: boolean;
+  acceptedTermsAt?: unknown;
+  lastLoginAt?: unknown;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface PlayerStatsRecord {
+  id: string;
+  uid: string;
+  playerId: string;
+  username: string;
+  avatar: string;
+  totalPlaytimeSec: number;
+  totalScore: number;
+  totalCoins: number;
+  currentLevel: number;
+  completedMissions: number[];
+  highestMission: number;
+  deaths: number;
+  selectedOutfit: OutfitId;
+  selectedWeapon: WeaponId;
+  gamesPlayed: number;
+  totalKills: number;
+  villagersRescued: number;
+  weaponUsage: Record<WeaponId, number>;
+  outfitUsage: Record<OutfitId, number>;
+  lastActiveAt?: unknown;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface LivePlayerRecord {
+  id: string;
+  uid: string;
+  playerId: string;
+  username: string;
+  avatar: string;
+  currentMission: number;
+  missionName: string;
+  currentScore: number;
+  sessionId: string;
+  sessionStartedAt?: unknown;
+  lastSeenAt?: unknown;
+  deviceType: DeviceType;
+  state: GameState;
+}
+
+export interface GameSessionRecord {
+  id: string;
+  uid: string;
+  playerId: string;
+  username: string;
+  missionId: number;
+  missionName: string;
+  weaponId: WeaponId;
+  outfitId: OutfitId;
+  score: number;
+  coinsEarned: number;
+  kills: number;
+  deaths: number;
+  villagersRescued: number;
+  durationSec: number;
+  outcome: 'victory' | 'defeat' | 'abandoned';
+  deviceType: DeviceType;
+  startedAt?: unknown;
+  endedAt?: unknown;
   createdAt?: unknown;
 }
+
+export interface MissionProgressRecord {
+  id: string;
+  uid: string;
+  missionId: number;
+  missionName: string;
+  attempts: number;
+  completions: number;
+  deaths: number;
+  bestScore: number;
+  bestClearTimeSec: number;
+  lastPlayedAt?: unknown;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface ScoreRecord {
+  id: string;
+  uid: string;
+  username: string;
+  avatar: string;
+  missionId: number;
+  missionName: string;
+  score: number;
+  coinsEarned: number;
+  kills: number;
+  clearTimeSec: number;
+  weaponId: WeaponId;
+  outfitId: OutfitId;
+  flagged: boolean;
+  createdAt?: unknown;
+}
+
+export type CoinTransactionType =
+  | 'mission_reward'
+  | 'pickup'
+  | 'armory_purchase'
+  | 'admin_grant'
+  | 'admin_deduct'
+  | 'initial_bonus'
+  | 'progress_reset';
+
+export interface CoinTransactionRecord {
+  id: string;
+  uid: string;
+  type: CoinTransactionType;
+  amount: number;
+  balanceAfter: number;
+  reason: string;
+  actorUid: string;
+  createdAt?: unknown;
+}
+
+export interface LoginHistoryRecord {
+  id: string;
+  uid: string;
+  email: string;
+  provider: 'google' | 'password';
+  deviceType: DeviceType;
+  createdAt?: unknown;
+}
+
+export interface MissionCatalogOverride {
+  id?: string;
+  missionId: number;
+  code: string;
+  name: string;
+  subtitle: string;
+  description: string;
+  objectiveText: string;
+  rewardCoins: number;
+  difficulty: number;
+  enabled: boolean;
+  updatedBy: string;
+  updatedAt?: unknown;
+}
+
+export interface WeaponCatalogOverride {
+  id?: string;
+  weaponId: WeaponId;
+  name: string;
+  shortName: string;
+  role: string;
+  unlockCost: number;
+  upgradeCostBase: number;
+  damage: number;
+  requiredMission: number;
+  enabled: boolean;
+  updatedBy: string;
+  updatedAt?: unknown;
+}
+
+export interface OutfitCatalogOverride {
+  id?: string;
+  outfitId: OutfitId;
+  name: string;
+  description: string;
+  unlockCost: number;
+  requiredMission: number;
+  enabled: boolean;
+  updatedBy: string;
+  updatedAt?: unknown;
+}
+
+export interface ReportRecord {
+  id: string;
+  targetUid: string;
+  targetUsername: string;
+  reporterUid: string;
+  reporterUsername: string;
+  category: 'score_anomaly' | 'cheating' | 'harassment' | 'other';
+  reason: string;
+  status: 'open' | 'investigating' | 'resolved' | 'dismissed';
+  resolutionNote: string;
+  resolvedBy: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface AdminUserRecord {
+  id: string;
+  uid: string;
+  email: string;
+  username: string;
+  role: AdminRole;
+  grantedBy: string;
+  grantedAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface AdminLogRecord {
+  id: string;
+  actorUid: string;
+  actorEmail: string;
+  action: string;
+  targetUid: string;
+  targetLabel: string;
+  details: string;
+  createdAt?: unknown;
+}
+
