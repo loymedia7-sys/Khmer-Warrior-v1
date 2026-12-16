@@ -2,7 +2,9 @@
 
 import React from 'react';
 import { Award, Home, Map, Play, RotateCcw, ShieldAlert } from 'lucide-react';
+import { useLanguage } from '@/components/LanguageProvider';
 import { RunSummary } from '@/lib/game/types';
+import { getLocalizedMission } from '@/lib/i18n/translations';
 
 interface PauseModalProps {
   missionId: number;
@@ -21,19 +23,22 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   onOpenMissions,
   onReturnTitle,
 }) => {
+  const { locale, t } = useLanguage();
+  const locMission = getLocalizedMission(locale, missionId, { name: missionName });
+
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Game Paused"
+      aria-label={t.pause.paused}
       className="fixed inset-0 z-30 flex items-center justify-center bg-black/75 p-4"
     >
       <div className="w-full max-w-sm border-2 border-amber-500/60 bg-[#0e1a14] p-6 shadow-2xl">
         <div className="text-xs font-bold tracking-widest text-amber-400 uppercase">
-          Mission {missionId} · {missionName}
+          {t.title.missionPrefix} {missionId} · {locMission.name}
         </div>
-        <h2 className="mt-1 font-display text-4xl font-bold tracking-wide text-stone-100">
-          PAUSED
+        <h2 className="mt-1 font-display text-4xl font-bold tracking-wide text-stone-100 leading-snug">
+          {t.pause.paused}
         </h2>
 
         <div className="mt-6 flex flex-col gap-2.5">
@@ -43,7 +48,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             className="flex w-full items-center justify-center gap-2 bg-amber-500 py-3 font-display text-xl font-bold tracking-wider text-stone-950 hover:bg-amber-400 transition-colors cursor-pointer"
           >
             <Play className="h-5 w-5 fill-stone-950" />
-            Resume
+            {t.pause.resume}
           </button>
           <button
             type="button"
@@ -51,7 +56,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             className="flex w-full items-center justify-center gap-2 border border-stone-600 bg-[#15241c] py-2.5 text-sm font-semibold text-stone-100 hover:border-amber-400 transition-colors cursor-pointer"
           >
             <RotateCcw className="h-4 w-4 text-amber-400" />
-            Restart Mission
+            {t.pause.restartMission}
           </button>
           <button
             type="button"
@@ -59,7 +64,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             className="flex w-full items-center justify-center gap-2 border border-stone-600 bg-[#15241c] py-2.5 text-sm font-semibold text-stone-100 hover:border-amber-400 transition-colors cursor-pointer"
           >
             <Map className="h-4 w-4 text-amber-400" />
-            Select Mission
+            {t.pause.selectMission}
           </button>
           <button
             type="button"
@@ -67,7 +72,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             className="flex w-full items-center justify-center gap-2 border border-stone-700 bg-transparent py-2.5 text-sm font-semibold text-stone-300 hover:text-stone-100 hover:border-stone-500 transition-colors cursor-pointer"
           >
             <Home className="h-4 w-4" />
-            Main Title
+            {t.pause.mainTitle}
           </button>
         </div>
       </div>
@@ -92,13 +97,15 @@ export const RunOutcomeModal: React.FC<RunOutcomeModalProps> = ({
   onOpenArmory,
   onReturnTitle,
 }) => {
+  const { locale, t } = useLanguage();
   const isVictory = summary.victory;
+  const locMission = getLocalizedMission(locale, summary.missionId, { name: summary.missionName });
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={isVictory ? 'Mission Complete' : 'Game Over'}
+      aria-label={isVictory ? t.outcome.missionComplete : t.outcome.missionFailed}
       className="fixed inset-0 z-30 flex items-center justify-center bg-black/80 p-4"
     >
       <div
@@ -114,14 +121,14 @@ export const RunOutcomeModal: React.FC<RunOutcomeModalProps> = ({
           )}
           <div>
             <div className="text-xs font-bold tracking-widest text-stone-400 uppercase">
-              Mission {summary.missionId} · {summary.missionName}
+              {t.title.missionPrefix} {summary.missionId} · {locMission.name}
             </div>
             <h2
-              className={`font-display text-4xl font-bold tracking-wide ${
+              className={`font-display text-3xl sm:text-4xl font-bold tracking-wide leading-snug ${
                 isVictory ? 'text-amber-300' : 'text-red-400'
               }`}
             >
-              {isVictory ? 'MISSION COMPLETE' : 'MISSION FAILED'}
+              {isVictory ? t.outcome.missionComplete : t.outcome.missionFailed}
             </h2>
           </div>
         </div>
@@ -129,36 +136,36 @@ export const RunOutcomeModal: React.FC<RunOutcomeModalProps> = ({
         {/* 3 Focused Tabular Stat Tiles */}
         <div className="mt-5 grid grid-cols-3 gap-2.5">
           <div className="border border-stone-700 bg-[#14221b] p-3">
-            <div className="text-[11px] font-semibold text-stone-400">Score</div>
+            <div className="text-[11px] font-semibold text-stone-400">{t.outcome.score}</div>
             <div className="mt-0.5 font-mono text-xl font-bold tabular-nums text-stone-100">
               {summary.score.toLocaleString()}
             </div>
             <div className="font-mono text-[11px] tabular-nums text-stone-400">
-              Best {summary.bestScore.toLocaleString()}
+              {t.outcome.best} {summary.bestScore.toLocaleString()}
             </div>
           </div>
 
           <div className="border border-stone-700 bg-[#14221b] p-3">
             <div className="text-[11px] font-semibold text-stone-400">
-              {isVictory ? 'Clear Time' : 'Progress'}
+              {isVictory ? t.outcome.clearTime : t.outcome.progress}
             </div>
             <div className="mt-0.5 font-mono text-xl font-bold tabular-nums text-amber-300">
               {isVictory ? `${summary.clearTimeSec}s` : `${summary.progressPercent}%`}
             </div>
             <div className="font-mono text-[11px] tabular-nums text-stone-400">
               {isVictory
-                ? `Villagers ${summary.villagersRescued}/${summary.totalVillagers}`
-                : `Boss HP ${summary.bossHpPercent}%`}
+                ? `${t.outcome.villagers} ${summary.villagersRescued}/${summary.totalVillagers}`
+                : `${t.outcome.bossHp} ${summary.bossHpPercent}%`}
             </div>
           </div>
 
           <div className="border border-stone-700 bg-[#14221b] p-3">
-            <div className="text-[11px] font-semibold text-stone-400">Coins Earned</div>
+            <div className="text-[11px] font-semibold text-stone-400">{t.outcome.coinsEarned}</div>
             <div className="mt-0.5 font-mono text-xl font-bold tabular-nums text-emerald-400">
               +{summary.coinsEarned}
             </div>
             <div className="font-mono text-[11px] tabular-nums text-stone-400">
-              {summary.kills} Kills
+              {summary.kills} {t.outcome.kills}
             </div>
           </div>
         </div>
@@ -172,7 +179,7 @@ export const RunOutcomeModal: React.FC<RunOutcomeModalProps> = ({
               className="flex w-full items-center justify-center gap-2 bg-amber-500 py-3 font-display text-xl font-bold tracking-wider text-stone-950 hover:bg-amber-400 transition-colors cursor-pointer"
             >
               <Play className="h-5 w-5 fill-stone-950" />
-              Next Mission
+              {t.outcome.nextMission}
             </button>
           ) : (
             <button
@@ -182,7 +189,7 @@ export const RunOutcomeModal: React.FC<RunOutcomeModalProps> = ({
               className="flex w-full items-center justify-center gap-2 bg-amber-500 py-3 font-display text-xl font-bold tracking-wider text-stone-950 hover:bg-amber-400 transition-colors cursor-pointer"
             >
               <RotateCcw className="h-5 w-5" />
-              {isVictory ? 'Play Again' : 'Try Again'}
+              {isVictory ? t.outcome.playAgain : t.outcome.tryAgain}
             </button>
           )}
 
@@ -192,14 +199,14 @@ export const RunOutcomeModal: React.FC<RunOutcomeModalProps> = ({
               onClick={onOpenArmory}
               className="border border-stone-600 bg-[#15241c] py-2.5 text-sm font-semibold text-stone-100 hover:border-amber-400 transition-colors cursor-pointer"
             >
-              Upgrade Armory
+              {t.outcome.upgradeArmory}
             </button>
             <button
               type="button"
               onClick={onReturnTitle}
               className="border border-stone-700 bg-transparent py-2.5 text-sm font-semibold text-stone-300 hover:text-stone-100 hover:border-stone-500 transition-colors cursor-pointer"
             >
-              Main Title
+              {t.outcome.mainTitle}
             </button>
           </div>
         </div>

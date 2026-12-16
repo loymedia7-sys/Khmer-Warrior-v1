@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import { Barlow_Condensed, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import {
+  Barlow_Condensed,
+  JetBrains_Mono,
+  Noto_Sans_Khmer,
+  Plus_Jakarta_Sans,
+} from 'next/font/google';
 import { AuthProvider } from '@/components/AuthProvider';
+import { LanguageProvider } from '@/components/LanguageProvider';
 import './globals.css';
 
 const displayFont = Barlow_Condensed({
@@ -13,6 +19,12 @@ const bodyFont = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '600', '700'],
   variable: '--font-sans',
+});
+
+const khmerFont = Noto_Sans_Khmer({
+  subsets: ['khmer'],
+  weight: ['400', '600', '700'],
+  variable: '--font-khmer',
 });
 
 const monoFont = JetBrains_Mono({
@@ -61,13 +73,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${displayFont.variable} ${bodyFont.variable} ${monoFont.variable}`}
+      className={`${displayFont.variable} ${bodyFont.variable} ${khmerFont.variable} ${monoFont.variable}`}
     >
       <body
         suppressHydrationWarning
         className="bg-[#0b130f] text-stone-100 font-sans antialiased overflow-x-hidden"
       >
-        <AuthProvider>{children}</AuthProvider>
+        <LanguageProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

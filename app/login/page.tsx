@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Check, KeyRound, Mail, ShieldAlert, UserCheck } from 'lucide-react';
 import titleBackdrop from '@/src/assets/images/khmer_title_backdrop_1797322051774.jpg';
 import { useAuth } from '@/components/AuthProvider';
+import { LanguageToggle, useLanguage } from '@/components/LanguageProvider';
 import {
   loginWithEmail,
   registerWithEmail,
@@ -14,34 +15,35 @@ import {
   signInWithGoogle,
 } from '@/lib/firebase/firebase';
 import { ensurePlatformPlayerRecords } from '@/lib/firebase/service';
+import { TranslationDict } from '@/lib/i18n/translations';
 import { AVATAR_OPTIONS, DEFAULT_AVATAR_URL } from '@/lib/platform/analytics';
 
 type AuthMode = 'login' | 'register' | 'forgot';
 
-function mapAuthError(error: unknown): string {
+function mapAuthError(error: unknown, copy: TranslationDict['login']): string {
   const raw = error instanceof Error ? error.message : String(error);
   if (raw.includes('auth/invalid-credential') || raw.includes('auth/wrong-password')) {
-    return 'Incorrect email or password. Please check your credentials and try again.';
+    return copy.errInvalidCredential;
   }
   if (raw.includes('auth/user-not-found')) {
-    return 'No player account was found with that email address.';
+    return copy.errUserNotFound;
   }
   if (raw.includes('auth/email-already-in-use')) {
-    return 'That email is already registered. Switch to Sign In or reset your password.';
+    return copy.errEmailInUse;
   }
   if (raw.includes('auth/weak-password')) {
-    return 'Choose a stronger password with at least 6 characters.';
+    return copy.errWeakPassword;
   }
   if (raw.includes('auth/operation-not-allowed')) {
-    return 'Email & Password sign-in is not yet enabled in Firebase Console. Sign in with Google or enable Email/Password under Authentication -> Sign-in method.';
+    return copy.errOperationNotAllowed;
   }
   if (raw.includes('auth/popup-closed-by-user') || raw.includes('auth/cancelled-popup-request')) {
-    return 'Google sign-in popup was closed before completing.';
+    return copy.errPopupClosed;
   }
   if (raw.includes('auth/too-many-requests')) {
-    return 'Too many attempts. Please wait a moment before trying again.';
+    return copy.errTooManyRequests;
   }
-  return 'Authentication failed. Please verify your details and try again.';
+  return copy.errGenericAuth;
 }
 
 const LoginView: React.FC = () => {
@@ -61,6 +63,7 @@ const LoginView: React.FC = () => {
     refreshPlayerState,
     signOutUser,
   } = useAuth();
+  const { locale, t } = useLanguage();
 
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
@@ -105,7 +108,7 @@ const LoginView: React.FC = () => {
         await refreshPlayerState();
       }
     } catch (err) {
-      setErrorMsg(mapAuthError(err));
+      setErrorMsg(mapAuthError(err, t.login));
     } finally {
       setSubmitting(false);
     }
@@ -116,7 +119,7 @@ const LoginView: React.FC = () => {
     setErrorMsg(null);
     setInfoMsg(null);
     if (!email.trim() || !password) {
-      setErrorMsg('Enter both your email and password.');
+      setErrorMsg(t.login.errMissingCreds);
       return;
     }
     setSubmitting(true);
@@ -127,7 +130,7 @@ const LoginView: React.FC = () => {
         await refreshPlayerState();
       }
     } catch (err) {
-      setErrorMsg(mapAuthError(err));
+      setErrorMsg(mapAuthError(err, t.login));
     } finally {
       setSubmitting(false);
     }
@@ -139,23 +142,23 @@ const LoginView: React.FC = () => {
     setInfoMsg(null);
     const trimmedUser = username.trim();
     if (trimmedUser.length < 2 || trimmedUser.length > 32) {
-      setErrorMsg('Username must be between 2 and 32 characters.');
+      setErrorMsg(t.login.errUsernameLength);
       return;
     }
     if (!email.trim() || !email.includes('@')) {
-      setErrorMsg('Enter a valid email address.');
+      setErrorMsg(t.login.errInvalidEmail);
       return;
     }
     if (password.length < 6) {
-      setErrorMsg('Password must be at least 6 characters.');
+      setErrorMsg(t.login.errWeakPassword);
       return;
     }
     if (password !== confirmPassword) {
-      setErrorMsg('Passwords do not match.');
+      setErrorMsg(t.login.errPasswordMismatch);
       return;
     }
     if (!acceptedTerms) {
-      setErrorMsg('Please agree to the Terms of Play and Privacy Policy to continue.');
+      setErrorMsg(t.login.errAcceptTerms);
       return;
     }
 
@@ -173,7 +176,7 @@ const LoginView: React.FC = () => {
         router.replace(safeNextPath);
       }
     } catch (err) {
-      setErrorMsg(mapAuthError(err));
+      setErrorMsg(mapAuthError(err, t.login));
     } finally {
       setSubmitting(false);
     }
@@ -184,15 +187,15 @@ const LoginView: React.FC = () => {
     setErrorMsg(null);
     setInfoMsg(null);
     if (!email.trim() || !email.includes('@')) {
-      setErrorMsg('Enter the email address associated with your account.');
+      setErrorMsg(t.login.errInvalidEmail);
       return;
     }
     setSubmitting(true);
     try {
       await resetPasswordEmail(email);
-      setInfoMsg('Password reset link sent. Check your inbox and spam folder.');
+      setInfoMsg(t.login.resetSentInfo);
     } catch (err) {
-      setErrorMsg(mapAuthError(err));
+      setErrorMsg(mapAuthError(err, t.login));
     } finally {
       setSubmitting(false);
     }
@@ -203,11 +206,11 @@ const LoginView: React.FC = () => {
     setErrorMsg(null);
     const trimmedUser = username.trim();
     if (trimmedUser.length < 2 || trimmedUser.length > 32) {
-      setErrorMsg('Choose a warrior username between 2 and 32 characters.');
+      setErrorMsg(t.login.errUsernameLength);
       return;
     }
     if (!acceptedTerms) {
-      setErrorMsg('Please agree to the Terms of Play and Privacy Policy to continue.');
+      setErrorMsg(t.login.errAcceptTerms);
       return;
     }
     setSubmitting(true);
@@ -215,7 +218,7 @@ const LoginView: React.FC = () => {
       await completeOnboarding(trimmedUser, selectedAvatar);
       router.replace(safeNextPath);
     } catch {
-      setErrorMsg('Could not save your warrior profile. Please retry.');
+      setErrorMsg(t.login.errSaveProfile);
     } finally {
       setSubmitting(false);
     }
@@ -238,20 +241,23 @@ const LoginView: React.FC = () => {
 
       {/* Minimal Header */}
       <header className="relative z-10 border-b border-stone-800/80 bg-[#09110d]/90">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link
             href="/home"
             className="font-display text-2xl font-bold tracking-wider text-amber-400 whitespace-nowrap"
           >
-            KHMER WARRIOR
+            {t.common.brandTitle}
           </Link>
-          <Link
-            href="/home"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-stone-300 hover:text-amber-300 transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Home
-          </Link>
+          <div className="flex items-center gap-3 shrink-0">
+            <LanguageToggle />
+            <Link
+              href="/home"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-stone-300 hover:text-amber-300 transition-colors whitespace-nowrap"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              {t.common.backToHome}
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -260,28 +266,31 @@ const LoginView: React.FC = () => {
           {/* Left Identity Panel */}
           <div className="hidden flex-col justify-between border-r border-stone-800 bg-[#0b1410] p-8 lg:col-span-5 lg:flex">
             <div>
-              <div className="text-xs font-semibold text-amber-400">Player Account Portal</div>
-              <h1 className="mt-2 font-display text-4xl font-bold leading-tight text-stone-50">
-                Save Your Armory &amp; Climb the Rankings
+              <div className="text-xs font-semibold text-amber-400">{t.login.portalEyebrow}</div>
+              <h1
+                className={`mt-2 font-display text-3xl sm:text-4xl font-bold text-stone-50 ${
+                  locale === 'km' ? 'leading-snug' : 'leading-tight'
+                }`}
+              >
+                {t.login.portalTitle}
               </h1>
               <p className="mt-3 text-xs leading-relaxed text-stone-400">
-                Your mission unlocks, Lv.5 weapon upgrades, Krama outfits, and coin balance stay
-                synced automatically across desktop and mobile sessions.
+                {t.login.portalDesc}
               </p>
             </div>
 
             <div className="space-y-4 border-t border-stone-800 pt-6 text-xs text-stone-300">
               <div>
-                <div className="font-semibold text-stone-100">Persistent Cloud Saves</div>
-                <div className="text-stone-400">Resume any mission right where you left off.</div>
+                <div className="font-semibold text-stone-100">{t.login.benefit1Title}</div>
+                <div className="text-stone-400">{t.login.benefit1Desc}</div>
               </div>
               <div>
-                <div className="font-semibold text-stone-100">Verified Leaderboards</div>
-                <div className="text-stone-400">Publish clear times and combat scores globally.</div>
+                <div className="font-semibold text-stone-100">{t.login.benefit2Title}</div>
+                <div className="text-stone-400">{t.login.benefit2Desc}</div>
               </div>
               <div>
-                <div className="font-semibold text-stone-100">Cross-Device Play</div>
-                <div className="text-stone-400">Keyboard controls on PC, auto-landscape touch on mobile.</div>
+                <div className="font-semibold text-stone-100">{t.login.benefit3Title}</div>
+                <div className="text-stone-400">{t.login.benefit3Desc}</div>
               </div>
             </div>
           </div>
@@ -291,22 +300,22 @@ const LoginView: React.FC = () => {
             {!authReady || (user && !profileReady) ? (
               <div className="py-16 text-center">
                 <div className="font-display text-2xl font-bold text-amber-300">
-                  Verifying Session...
+                  {t.login.verifyingSession}
                 </div>
                 <p className="mt-2 text-xs text-stone-400">
-                  Connecting to your Khmer Warrior cloud profile.
+                  {t.login.connectingProfile}
                 </p>
               </div>
             ) : user && banned ? (
               <div className="py-8">
                 <div className="flex items-center gap-3 text-red-400">
                   <ShieldAlert className="h-7 w-7 shrink-0" />
-                  <h2 className="font-display text-3xl font-bold">Account Suspended</h2>
+                  <h2 className="font-display text-3xl font-bold">{t.login.suspendedTitle}</h2>
                 </div>
                 <p className="mt-3 text-sm text-stone-300 leading-relaxed">
-                  The account <strong className="text-stone-100">{account?.email || user.email}</strong>{' '}
-                  is currently restricted from accessing Khmer Warrior gameplay. Contact an
-                  administrator if you believe this was a mistake.
+                  {t.login.suspendedBodyPrefix}{' '}
+                  <strong className="text-stone-100">{account?.email || user.email}</strong>{' '}
+                  {t.login.suspendedBodySuffix}
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <button
@@ -314,13 +323,13 @@ const LoginView: React.FC = () => {
                     onClick={signOutUser}
                     className="bg-red-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-red-500 cursor-pointer"
                   >
-                    Sign Out
+                    {t.common.signOut}
                   </button>
                   <Link
                     href="/home"
                     className="border border-stone-700 px-5 py-2.5 text-xs font-semibold text-stone-200 hover:border-amber-400"
                   >
-                    Return Home
+                    {t.login.returnHome}
                   </Link>
                 </div>
               </div>
@@ -329,11 +338,11 @@ const LoginView: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                   <UserCheck className="h-6 w-6 text-amber-400" />
                   <div>
-                    <h2 className="font-display text-3xl font-bold text-stone-100">
-                      Create Warrior Profile
+                    <h2 className="font-display text-2xl sm:text-3xl font-bold text-stone-100 leading-snug">
+                      {t.login.createProfileTitle}
                     </h2>
                     <p className="text-xs text-stone-400">
-                      Choose your public callsign and portrait before deploying.
+                      {t.login.createProfileDesc}
                     </p>
                   </div>
                 </div>
@@ -346,7 +355,7 @@ const LoginView: React.FC = () => {
 
                 <div>
                   <label htmlFor="onboard-username" className="block text-xs font-semibold text-stone-200">
-                    Warrior Username
+                    {t.login.warriorUsername}
                   </label>
                   <input
                     id="onboard-username"
@@ -356,13 +365,13 @@ const LoginView: React.FC = () => {
                     maxLength={32}
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="e.g. AngkorRanger"
+                    placeholder={t.login.usernamePlaceholder}
                     className="mt-1.5 w-full border border-stone-700 bg-[#0a120e] px-3.5 py-2.5 text-sm text-stone-100 focus:border-amber-400 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <span className="block text-xs font-semibold text-stone-200">Select Profile Avatar</span>
+                  <span className="block text-xs font-semibold text-stone-200">{t.login.selectAvatar}</span>
                   <div className="mt-2 grid grid-cols-3 gap-2.5 sm:grid-cols-6">
                     {AVATAR_OPTIONS.map((av) => {
                       const active = selectedAvatar === av.src;
@@ -371,7 +380,7 @@ const LoginView: React.FC = () => {
                           key={av.id}
                           type="button"
                           onClick={() => setSelectedAvatar(av.src)}
-                          aria-label={`Choose ${av.label} avatar`}
+                          aria-label={`${t.login.chooseAvatar}: ${av.label}`}
                           aria-pressed={active}
                           className={`relative overflow-hidden border p-1 transition-colors cursor-pointer ${
                             active
@@ -403,10 +412,7 @@ const LoginView: React.FC = () => {
                     onChange={(e) => setAcceptedTerms(e.target.checked)}
                     className="mt-0.5 h-4 w-4 accent-amber-500"
                   />
-                  <span>
-                    I agree to the Khmer Warrior fair-play Terms and Privacy Policy (profile data is
-                    used only for cloud saves and leaderboard rankings).
-                  </span>
+                  <span>{t.login.termsOnboarding}</span>
                 </label>
 
                 <div className="flex items-center gap-3 pt-1">
@@ -415,14 +421,14 @@ const LoginView: React.FC = () => {
                     disabled={submitting}
                     className="flex-1 bg-amber-500 py-3 font-display text-xl font-bold tracking-wider text-stone-950 hover:bg-amber-400 disabled:opacity-60 cursor-pointer"
                   >
-                    {submitting ? 'Saving Profile...' : 'Enter Game Play'}
+                    {submitting ? t.login.savingProfile : t.login.enterGamePlay}
                   </button>
                   <button
                     type="button"
                     onClick={signOutUser}
                     className="border border-stone-700 px-4 py-3 text-xs font-semibold text-stone-300 hover:border-stone-500 cursor-pointer"
                   >
-                    Cancel
+                    {t.common.cancel}
                   </button>
                 </div>
               </form>
@@ -443,7 +449,7 @@ const LoginView: React.FC = () => {
                         : 'text-stone-300 hover:text-stone-100'
                     }`}
                   >
-                    Sign In
+                    {t.login.tabSignIn}
                   </button>
                   <button
                     type="button"
@@ -458,7 +464,7 @@ const LoginView: React.FC = () => {
                         : 'text-stone-300 hover:text-stone-100'
                     }`}
                   >
-                    Create Account
+                    {t.login.tabRegister}
                   </button>
                   <button
                     type="button"
@@ -473,7 +479,7 @@ const LoginView: React.FC = () => {
                         : 'text-stone-300 hover:text-stone-100'
                     }`}
                   >
-                    Reset Password
+                    {t.login.tabReset}
                   </button>
                 </div>
 
@@ -516,12 +522,12 @@ const LoginView: React.FC = () => {
                           d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.6l4 3.1c.95-2.84 3.6-4.95 6.72-4.95Z"
                         />
                       </svg>
-                      Continue with Google
+                      {t.login.continueWithGoogle}
                     </button>
 
                     <div className="my-5 flex items-center gap-3 text-xs text-stone-500">
                       <span className="h-px flex-1 bg-stone-800" />
-                      <span>or continue with email</span>
+                      <span>{t.login.orEmail}</span>
                       <span className="h-px flex-1 bg-stone-800" />
                     </div>
                   </div>
@@ -531,7 +537,7 @@ const LoginView: React.FC = () => {
                   <form onSubmit={handleEmailLogin} className="space-y-4">
                     <div>
                       <label htmlFor="login-email" className="block text-xs font-semibold text-stone-200">
-                        Email Address
+                        {t.login.emailAddress}
                       </label>
                       <input
                         id="login-email"
@@ -548,7 +554,7 @@ const LoginView: React.FC = () => {
                     <div>
                       <div className="flex items-center justify-between">
                         <label htmlFor="login-password" className="block text-xs font-semibold text-stone-200">
-                          Password
+                          {t.login.password}
                         </label>
                         <button
                           type="button"
@@ -558,7 +564,7 @@ const LoginView: React.FC = () => {
                           }}
                           className="text-xs text-amber-400 hover:text-amber-300 cursor-pointer"
                         >
-                          Forgot password?
+                          {t.login.forgotPassword}
                         </button>
                       </div>
                       <input
@@ -568,7 +574,7 @@ const LoginView: React.FC = () => {
                         autoComplete="current-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Enter password"
+                        placeholder={t.login.passwordPlaceholder}
                         className="mt-1.5 w-full border border-stone-700 bg-[#0a120e] px-3.5 py-2.5 text-sm text-stone-100 focus:border-amber-400 focus:outline-none"
                       />
                     </div>
@@ -579,7 +585,7 @@ const LoginView: React.FC = () => {
                       className="flex w-full items-center justify-center gap-2 bg-amber-500 py-3 font-display text-xl font-bold tracking-wider text-stone-950 hover:bg-amber-400 disabled:opacity-60 transition-colors cursor-pointer"
                     >
                       <Mail className="h-4 w-4" />
-                      {submitting ? 'Signing In...' : 'Sign In & Play'}
+                      {submitting ? t.login.signingIn : t.login.signInAndPlay}
                     </button>
                   </form>
                 )}
@@ -589,7 +595,7 @@ const LoginView: React.FC = () => {
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
                         <label htmlFor="reg-username" className="block text-xs font-semibold text-stone-200">
-                          Warrior Username
+                          {t.login.warriorUsername}
                         </label>
                         <input
                           id="reg-username"
@@ -605,7 +611,7 @@ const LoginView: React.FC = () => {
                       </div>
                       <div>
                         <label htmlFor="reg-email" className="block text-xs font-semibold text-stone-200">
-                          Email Address
+                          {t.login.emailAddress}
                         </label>
                         <input
                           id="reg-email"
@@ -623,7 +629,7 @@ const LoginView: React.FC = () => {
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
                         <label htmlFor="reg-password" className="block text-xs font-semibold text-stone-200">
-                          Password
+                          {t.login.password}
                         </label>
                         <input
                           id="reg-password"
@@ -633,13 +639,13 @@ const LoginView: React.FC = () => {
                           autoComplete="new-password"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          placeholder="Min. 6 characters"
+                          placeholder={t.login.min6Chars}
                           className="mt-1.5 w-full border border-stone-700 bg-[#0a120e] px-3.5 py-2.5 text-sm text-stone-100 focus:border-amber-400 focus:outline-none"
                         />
                       </div>
                       <div>
                         <label htmlFor="reg-confirm" className="block text-xs font-semibold text-stone-200">
-                          Confirm Password
+                          {t.login.confirmPassword}
                         </label>
                         <input
                           id="reg-confirm"
@@ -649,14 +655,14 @@ const LoginView: React.FC = () => {
                           autoComplete="new-password"
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
-                          placeholder="Repeat password"
+                          placeholder={t.login.repeatPassword}
                           className="mt-1.5 w-full border border-stone-700 bg-[#0a120e] px-3.5 py-2.5 text-sm text-stone-100 focus:border-amber-400 focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <span className="block text-xs font-semibold text-stone-200">Choose Avatar</span>
+                      <span className="block text-xs font-semibold text-stone-200">{t.login.chooseAvatar}</span>
                       <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
                         {AVATAR_OPTIONS.map((av) => {
                           const active = selectedAvatar === av.src;
@@ -665,7 +671,7 @@ const LoginView: React.FC = () => {
                               key={av.id}
                               type="button"
                               onClick={() => setSelectedAvatar(av.src)}
-                              aria-label={`Select ${av.label} avatar`}
+                              aria-label={`${t.login.chooseAvatar}: ${av.label}`}
                               aria-pressed={active}
                               className={`relative overflow-hidden border p-1 transition-colors cursor-pointer ${
                                 active
@@ -697,10 +703,7 @@ const LoginView: React.FC = () => {
                         onChange={(e) => setAcceptedTerms(e.target.checked)}
                         className="mt-0.5 h-4 w-4 accent-amber-500"
                       />
-                      <span>
-                        I agree to the Terms of Play and Privacy Policy for Khmer Warrior cloud
-                        profiles and global leaderboards.
-                      </span>
+                      <span>{t.login.termsRegister}</span>
                     </label>
 
                     <button
@@ -708,7 +711,7 @@ const LoginView: React.FC = () => {
                       disabled={submitting}
                       className="flex w-full items-center justify-center gap-2 bg-amber-500 py-3 font-display text-xl font-bold tracking-wider text-stone-950 hover:bg-amber-400 disabled:opacity-60 transition-colors cursor-pointer"
                     >
-                      {submitting ? 'Creating Account...' : 'Create Warrior Account'}
+                      {submitting ? t.login.creatingAccount : t.login.createWarriorAccount}
                     </button>
                   </form>
                 )}
@@ -716,12 +719,11 @@ const LoginView: React.FC = () => {
                 {mode === 'forgot' && (
                   <form onSubmit={handleForgotPassword} className="mt-5 space-y-4">
                     <p className="text-xs leading-relaxed text-stone-400">
-                      Enter the email address linked to your Khmer Warrior account and we will send a
-                      secure password reset link.
+                      {t.login.resetIntro}
                     </p>
                     <div>
                       <label htmlFor="reset-email" className="block text-xs font-semibold text-stone-200">
-                        Account Email
+                        {t.login.accountEmail}
                       </label>
                       <input
                         id="reset-email"
@@ -740,7 +742,7 @@ const LoginView: React.FC = () => {
                       className="flex w-full items-center justify-center gap-2 bg-amber-500 py-3 font-display text-xl font-bold tracking-wider text-stone-950 hover:bg-amber-400 disabled:opacity-60 transition-colors cursor-pointer"
                     >
                       <KeyRound className="h-4 w-4" />
-                      {submitting ? 'Sending Reset Link...' : 'Send Password Reset Email'}
+                      {submitting ? t.login.sendingReset : t.login.sendResetEmail}
                     </button>
                   </form>
                 )}
@@ -758,7 +760,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[#0a120e] text-sm text-stone-300">
-          Loading authentication...
+          Loading...
         </div>
       }
     >

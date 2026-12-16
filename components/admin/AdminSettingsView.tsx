@@ -11,6 +11,7 @@ import {
   Sliders,
   Trash2,
 } from 'lucide-react';
+import { useLanguage } from '@/components/LanguageProvider';
 import {
   adminCreateAnnouncement,
   AdminDatasetBundle,
@@ -49,6 +50,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
   onRefresh,
   onNotify,
 }) => {
+  const { locale, t } = useLanguage();
   const [config, setConfig] = useState<GlobalGameConfig>(data.gameConfig);
   const [savingConfig, setSavingConfig] = useState(false);
 
@@ -101,30 +103,28 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="h-5 w-5 text-red-400" />
             <div>
-              <h2 className="font-display text-2xl font-bold tracking-wide text-stone-100">
-                SINGLE-ADMIN ACCESS POLICY
+              <h2
+                className={`font-display text-2xl font-bold tracking-wide text-stone-100 ${
+                  locale === 'km' ? 'leading-snug' : ''
+                }`}
+              >
+                {t.admin.settings.policyTitle}
               </h2>
-              <p className="text-xs text-stone-400">
-                Admin access is strictly locked to{' '}
-                <span className="font-mono text-amber-300">{BOOTSTRAPPED_ADMIN_EMAIL}</span>{' '}
-                (verified email). All other signed-in players receive standard player access only.
-              </p>
+              <p className="text-xs text-stone-400">{t.admin.settings.policySub}</p>
             </div>
           </div>
           <span className="inline-flex items-center gap-1.5 border border-amber-400/60 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-300">
             <Lock className="h-3 w-3" />
-            {isSuperAdmin ? 'Authorized Admin Active' : 'Restricted'}
+            {isSuperAdmin ? t.admin.settings.authorizedActive : t.admin.settings.restricted}
           </span>
         </div>
 
         <div className="border border-purple-950 bg-[#0d0818] p-4 text-xs text-stone-300 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="font-semibold text-stone-100">Sole Authorized Administrator</div>
+            <div className="font-semibold text-stone-100">{t.admin.settings.soleAdminLabel}</div>
             <div className="mt-0.5 font-mono text-amber-300">{BOOTSTRAPPED_ADMIN_EMAIL}</div>
           </div>
-          <div className="text-[11px] text-stone-400">
-            Enforced at both UI and Cloud Firestore security rules level.
-          </div>
+          <div className="text-[11px] text-stone-400">{t.admin.settings.enforcedNote}</div>
         </div>
 
         {/* Cleanup table if any legacy delegated admin documents exist in Firestore */}
@@ -186,10 +186,14 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
           <div className="flex items-center gap-2">
             <Sliders className="h-5 w-5 text-amber-400" />
             <div>
-              <h3 className="font-display text-xl font-bold tracking-wide text-stone-100">
-                GLOBAL GAMEPLAY CONFIG
+              <h3
+                className={`font-display text-xl font-bold tracking-wide text-stone-100 ${
+                  locale === 'km' ? 'leading-snug' : ''
+                }`}
+              >
+                {t.admin.settings.globalConfigTitle}
               </h3>
-              <p className="text-stone-400">Live balance parameters loaded by /game-play</p>
+              <p className="text-stone-400">{t.admin.settings.globalConfigSub}</p>
             </div>
           </div>
 
@@ -265,7 +269,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
             className="inline-flex items-center gap-1.5 bg-amber-500 px-4 py-2 font-bold text-stone-950 hover:bg-amber-400 cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
-            {savingConfig ? 'Saving...' : 'Save Global Config'}
+            {savingConfig ? t.admin.settings.saving : t.admin.settings.saveConfig}
           </button>
         </form>
 
@@ -274,10 +278,14 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
           <div className="flex items-center gap-2">
             <Megaphone className="h-5 w-5 text-amber-400" />
             <div>
-              <h3 className="font-display text-xl font-bold tracking-wide text-stone-100">
-                PLATFORM ANNOUNCEMENTS
+              <h3
+                className={`font-display text-xl font-bold tracking-wide text-stone-100 ${
+                  locale === 'km' ? 'leading-snug' : ''
+                }`}
+              >
+                {t.admin.settings.announcementsTitle}
               </h3>
-              <p className="text-stone-400">Broadcast messages shown on the Khmer Warrior title screen</p>
+              <p className="text-stone-400">{t.admin.settings.announcementsSub}</p>
             </div>
           </div>
 
@@ -302,7 +310,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
               className="inline-flex items-center gap-1.5 bg-amber-500 px-4 py-2 font-bold text-stone-950 hover:bg-amber-400 cursor-pointer"
             >
               <Bell className="h-3.5 w-3.5" />
-              {savingAnn ? 'Publishing...' : 'Publish Announcement'}
+              {savingAnn ? t.admin.settings.publishing : t.admin.settings.publishAnnouncement}
             </button>
           </form>
 
@@ -358,12 +366,14 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({
       {/* Immutable Admin Audit Logs */}
       <section className="border border-purple-900/50 bg-[#130c22]">
         <div className="border-b border-purple-900/60 px-5 py-4">
-          <h3 className="font-display text-xl font-bold tracking-wide text-stone-100">
-            IMMUTABLE ADMIN AUDIT LOGS
+          <h3
+            className={`font-display text-xl font-bold tracking-wide text-stone-100 ${
+              locale === 'km' ? 'leading-snug' : ''
+            }`}
+          >
+            {t.admin.settings.auditLogsTitle}
           </h3>
-          <p className="text-xs text-stone-400">
-            Append-only security record enforced by Cloud Firestore rules
-          </p>
+          <p className="text-xs text-stone-400">{t.admin.settings.auditLogsSub}</p>
         </div>
         <div className="overflow-x-auto max-h-80 overflow-y-auto">
           <table className="w-full text-left text-xs">

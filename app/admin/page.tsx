@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
+import { LanguageToggle, useLanguage } from '@/components/LanguageProvider';
 import { AdminAnalyticsView } from '@/components/admin/AdminAnalyticsView';
 import { AdminMissionsView, AdminWeaponsItemsView } from '@/components/admin/AdminCatalogViews';
 import { AdminLivePlayersView } from '@/components/admin/AdminLivePlayersView';
@@ -70,6 +71,7 @@ const NAV_ITEMS: {
 export default function AdminDashboardPage() {
   const router = useRouter();
   const { authReady, profileReady, user, isAdmin, isSuperAdmin, signOutUser } = useAuth();
+  const { locale, t } = useLanguage();
 
   const [section, setSection] = useState<AdminSection>('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -140,7 +142,7 @@ export default function AdminDashboardPage() {
       <div className="flex min-h-dvh items-center justify-center bg-[#080510] px-6 text-stone-100">
         <div className="flex flex-col items-center gap-3 border border-purple-900/60 bg-[#130c22] px-10 py-8">
           <Loader2 className="h-7 w-7 animate-spin text-amber-400" />
-          <p className="text-xs text-stone-300">Verifying administrator credentials...</p>
+          <p className="text-xs text-stone-300">{t.admin.verifying}</p>
         </div>
       </div>
     );
@@ -151,28 +153,34 @@ export default function AdminDashboardPage() {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center bg-[#080510] px-6 text-center text-stone-100">
         <div className="max-w-md border border-purple-900/60 bg-[#130c22] p-8 shadow-2xl">
+          <div className="mb-4 flex justify-end">
+            <LanguageToggle />
+          </div>
           <div className="mx-auto flex h-12 w-12 items-center justify-center border border-amber-400/60 bg-amber-500/10 text-amber-400">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 font-display text-3xl font-bold tracking-wide text-amber-300">
-            ADMIN COMMAND ACCESS
+          <h1
+            className={`mt-4 font-display text-3xl font-bold tracking-wide text-amber-300 ${
+              locale === 'km' ? 'leading-snug' : ''
+            }`}
+          >
+            {t.admin.commandAccessTitle}
           </h1>
           <p className="mt-2 text-xs text-stone-300 leading-relaxed">
-            Sign in with a verified Khmer Warrior administrator account to access live player
-            telemetry, moderation tools, and platform configuration.
+            {t.admin.commandAccessDesc}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/login?next=/admin"
               className="bg-amber-500 px-5 py-2.5 text-xs font-bold text-stone-950 hover:bg-amber-400 transition-colors"
             >
-              Sign In as Admin
+              {t.admin.signInAsAdmin}
             </Link>
             <Link
               href="/home"
               className="border border-purple-800 bg-[#0d0818] px-4 py-2.5 text-xs font-semibold text-stone-200 hover:border-amber-400 transition-colors"
             >
-              Back to Home
+              {t.common.backToHome}
             </Link>
           </div>
         </div>
@@ -187,24 +195,31 @@ export default function AdminDashboardPage() {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center bg-[#080510] px-6 text-center text-stone-100">
         <div className="max-w-md border border-red-500/60 bg-[#140b18] p-8 shadow-2xl">
+          <div className="mb-4 flex justify-end">
+            <LanguageToggle />
+          </div>
           <div className="mx-auto flex h-12 w-12 items-center justify-center border border-red-500/60 bg-red-950/50 text-red-400">
             <ShieldAlert className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 font-display text-3xl font-bold tracking-wide text-red-300">
-            ACCESS RESTRICTED
+          <h1
+            className={`mt-4 font-display text-3xl font-bold tracking-wide text-red-300 ${
+              locale === 'km' ? 'leading-snug' : ''
+            }`}
+          >
+            {t.admin.accessRestrictedTitle}
           </h1>
           <p className="mt-2 text-xs text-stone-300 leading-relaxed">
             {isUnverifiedOwnerEmail ? (
               <>
-                Signed in as <strong className="text-stone-100">{user.email}</strong>, but your
-                email is not verified yet. Sign in with Google or verify your email link to unlock
-                Admin Command Access.
+                {t.admin.unverifiedEmailPrefix}{' '}
+                <strong className="text-stone-100">{user.email}</strong>,{' '}
+                {t.admin.unverifiedEmailSuffix}
               </>
             ) : (
               <>
-                Signed in as <strong className="text-stone-100">{user.email}</strong>. Standard
-                player accounts do not have admin access. This command console is restricted
-                exclusively to the authorized administrator account.
+                {t.admin.nonAdminPrefix}{' '}
+                <strong className="text-stone-100">{user.email}</strong>.{' '}
+                {t.admin.nonAdminSuffix}
               </>
             )}
           </p>
@@ -214,14 +229,14 @@ export default function AdminDashboardPage() {
               className="inline-flex items-center gap-1.5 bg-amber-500 px-4 py-2 text-xs font-bold text-stone-950 hover:bg-amber-400"
             >
               <Gamepad2 className="h-4 w-4" />
-              Play Khmer Warrior
+              {t.admin.playKhmerWarrior}
             </Link>
             <Link
               href="/home"
               className="inline-flex items-center gap-1.5 border border-purple-800 px-4 py-2 text-xs font-semibold text-stone-200 hover:border-amber-400"
             >
               <Home className="h-4 w-4" />
-              Home
+              {t.common.home}
             </Link>
             <button
               type="button"
@@ -229,7 +244,7 @@ export default function AdminDashboardPage() {
               className="inline-flex items-center gap-1.5 border border-red-500/60 px-4 py-2 text-xs font-semibold text-red-300 hover:bg-red-600 hover:text-white cursor-pointer"
             >
               <LogOut className="h-4 w-4" />
-              Sign Out
+              {t.common.signOut}
             </button>
           </div>
         </div>
@@ -268,11 +283,15 @@ export default function AdminDashboardPage() {
               className="h-9 w-9 border border-amber-400/70 object-cover"
             />
             <div>
-              <div className="font-display text-xl font-bold tracking-wider text-amber-300 leading-none">
-                KHMER WARRIOR
+              <div
+                className={`font-display text-xl font-bold tracking-wider text-amber-300 ${
+                  locale === 'km' ? 'leading-snug' : 'leading-none'
+                }`}
+              >
+                {t.common.brandTitle}
               </div>
               <div className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-red-400">
-                {isSuperAdmin ? 'Super Admin' : 'Admin Console'}
+                {isSuperAdmin ? t.admin.superAdmin : t.admin.adminConsole}
               </div>
             </div>
           </Link>
@@ -306,7 +325,7 @@ export default function AdminDashboardPage() {
               >
                 <span className="flex items-center gap-2.5">
                   <Icon className="h-4 w-4 shrink-0" />
-                  {item.label}
+                  {t.admin.nav[item.id]}
                 </span>
                 {item.id === 'live_players' && onlineCount > 0 && (
                   <span
@@ -342,7 +361,7 @@ export default function AdminDashboardPage() {
               className="flex w-full items-center gap-2.5 border border-transparent px-3.5 py-2.5 text-left text-xs font-semibold text-red-300 hover:border-red-500/50 hover:bg-red-950/40 transition-colors cursor-pointer"
             >
               <LogOut className="h-4 w-4 shrink-0" />
-              Logout
+              {t.common.logout}
             </button>
           </div>
         </nav>
@@ -355,13 +374,13 @@ export default function AdminDashboardPage() {
               href="/game-play"
               className="flex-1 border border-purple-800 bg-[#0a0613] py-1.5 text-center font-semibold text-amber-300 hover:border-amber-400"
             >
-              Open Game
+              {t.admin.openGame}
             </Link>
             <Link
               href="/home"
               className="flex-1 border border-purple-800 bg-[#0a0613] py-1.5 text-center font-semibold text-stone-300 hover:border-amber-400"
             >
-              Landing
+              {t.admin.landing}
             </Link>
           </div>
         </div>
@@ -381,16 +400,23 @@ export default function AdminDashboardPage() {
               <Menu className="h-4 w-4" />
             </button>
             <div className="min-w-0">
-              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-stone-100 leading-none truncate">
-                {activeNav.label.toUpperCase()}
+              <h1
+                className={`font-display text-2xl sm:text-3xl font-bold tracking-wide text-stone-100 truncate ${
+                  locale === 'km' ? 'leading-snug' : 'leading-none'
+                }`}
+              >
+                {locale === 'km'
+                  ? t.admin.nav[activeNav.id]
+                  : t.admin.nav[activeNav.id].toUpperCase()}
               </h1>
               <p className="mt-0.5 text-[11px] text-stone-400 hidden sm:block">
-                Khmer Warrior Live Platform Operations · Real-time Cloud Firestore
+                {t.admin.headerSubtitle}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <LanguageToggle />
             <button
               type="button"
               disabled={loading}
@@ -398,7 +424,7 @@ export default function AdminDashboardPage() {
               className="inline-flex items-center gap-1.5 border border-purple-800 bg-[#130c22] px-3 py-2 text-xs font-semibold text-stone-200 hover:border-amber-400 hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-              Refresh
+              {t.common.refresh}
             </button>
           </div>
         </header>
@@ -428,7 +454,7 @@ export default function AdminDashboardPage() {
             <div className="flex h-64 items-center justify-center border border-purple-900/50 bg-[#130c22]">
               <div className="flex items-center gap-2.5 text-xs text-stone-300">
                 <Loader2 className="h-5 w-5 animate-spin text-amber-400" />
-                Loading live platform records from Cloud Firestore...
+                {t.admin.loadingRecords}
               </div>
             </div>
           ) : bundle ? (

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUp, Check, Lock, X } from 'lucide-react';
+import { useLanguage } from '@/components/LanguageProvider';
 import { HAIR_LIST, OUTFIT_LIST } from '@/lib/game/outfits';
 import { drawKhmerHero } from '@/lib/game/renderer';
 import { drawWeaponShowcaseArt, onSpritesReady, preloadGameSprites } from '@/lib/game/sprites';
@@ -19,6 +20,12 @@ import {
   WEAPON_ORDER,
   WEAPON_SKINS,
 } from '@/lib/game/weapons';
+import {
+  getLocalizedHair,
+  getLocalizedOutfit,
+  getLocalizedWeapon,
+  getLocalizedWeaponSkinName,
+} from '@/lib/i18n/translations';
 import { MergedOutfitItem, MergedWeaponItem } from '@/lib/platform/analytics';
 
 interface ArmoryModalProps {
@@ -61,17 +68,6 @@ const WeaponThumb: React.FC<{ weaponId: WeaponId; skinId: WeaponSkinId }> = ({
 
 type PreviewAnimMode = 'idle' | 'walk' | 'run' | 'shoot' | 'jump' | 'crouch' | 'grenade' | 'reload';
 
-const PREVIEW_ANIM_OPTIONS: { id: PreviewAnimMode; label: string }[] = [
-  { id: 'idle', label: 'Idle' },
-  { id: 'walk', label: 'Walk' },
-  { id: 'run', label: 'Run' },
-  { id: 'shoot', label: 'Shoot' },
-  { id: 'jump', label: 'Jump' },
-  { id: 'crouch', label: 'Crouch' },
-  { id: 'grenade', label: 'Throw' },
-  { id: 'reload', label: 'Reload' },
-];
-
 export const ArmoryModal: React.FC<ArmoryModalProps> = ({
   progress,
   weaponCatalog,
@@ -80,10 +76,22 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
   onCoinSpent,
   onClose,
 }) => {
+  const { locale, t } = useLanguage();
   const [tab, setTab] = useState<'weapons' | 'hero'>('weapons');
   const [previewWeapon, setPreviewWeapon] = useState<WeaponId>('rifle');
   const [previewAnim, setPreviewAnim] = useState<PreviewAnimMode>('run');
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const previewAnimOptions: { id: PreviewAnimMode; label: string }[] = [
+    { id: 'idle', label: t.armoryModal.anims.idle },
+    { id: 'walk', label: t.armoryModal.anims.walk },
+    { id: 'run', label: t.armoryModal.anims.run },
+    { id: 'shoot', label: t.armoryModal.anims.shoot },
+    { id: 'jump', label: t.armoryModal.anims.jump },
+    { id: 'crouch', label: t.armoryModal.anims.crouch },
+    { id: 'grenade', label: t.armoryModal.anims.grenade },
+    { id: 'reload', label: t.armoryModal.anims.reload },
+  ];
 
   const highestMissionReached = Math.max(
     1,
@@ -106,7 +114,7 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
     const start = performance.now();
     let lastDraw = -100;
 
-    const drawFrame = (t: number) => {
+    const drawFrame = (tSec: number) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -135,20 +143,20 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
 
       if (previewAnim === 'walk') {
         anim = 'walk';
-        walkCycle = t * 5.2;
+        walkCycle = tSec * 5.2;
       } else if (previewAnim === 'run') {
         anim = 'run';
-        walkCycle = t * 9.5;
-        const shotCycle = (t * 4.5) % 1;
+        walkCycle = tSec * 9.5;
+        const shotCycle = (tSec * 4.5) % 1;
         shootIntensity = shotCycle < 0.55 ? 1 - shotCycle / 0.55 : 0;
         muzzleFlash = shootIntensity > 0.62;
       } else if (previewAnim === 'shoot') {
         anim = 'shoot';
-        const shotCycle = (t * 6.2) % 1;
+        const shotCycle = (tSec * 6.2) % 1;
         shootIntensity = Math.max(0.15, 1 - shotCycle);
         muzzleFlash = shotCycle < 0.36;
       } else if (previewAnim === 'jump') {
-        const cycle = (t * 1.15) % 1;
+        const cycle = (tSec * 1.15) % 1;
         if (cycle < 0.72) {
           const p = cycle / 0.72;
           bottomY = 103 - Math.sin(p * Math.PI) * 26;
@@ -160,15 +168,15 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
         }
       } else if (previewAnim === 'crouch') {
         anim = 'crouch_shoot';
-        const shotCycle = (t * 5.2) % 1;
+        const shotCycle = (tSec * 5.2) % 1;
         shootIntensity = Math.max(0.12, 1 - shotCycle);
         muzzleFlash = shotCycle < 0.34;
       } else if (previewAnim === 'grenade') {
-        anim = Math.floor(t * 2.1) % 2 === 0 ? 'grenade' : 'idle';
+        anim = Math.floor(tSec * 2.1) % 2 === 0 ? 'grenade' : 'idle';
       } else if (previewAnim === 'reload') {
         anim = 'reload';
         reloading = true;
-        reloadProgress = (t * 0.75) % 1;
+        reloadProgress = (tSec * 0.75) % 1;
       }
 
       ctx.save();
@@ -190,7 +198,7 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
         hurtFlash: false,
         reloading,
         reloadProgress,
-        time: t,
+        time: tSec,
       });
       ctx.restore();
     };
@@ -273,27 +281,30 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
     if (spend > 0) onCoinSpent?.(spend, `Applied weapon finish: ${name}`, balanceAfter);
   };
 
+  const equippedOutfit = outfits.find((o) => o.id === progress.equippedOutfit);
+  const equippedOutfitLoc = getLocalizedOutfit(locale, progress.equippedOutfit, equippedOutfit);
+
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Armory and Hero Customization"
+      aria-label={t.armoryModal.title}
       className="absolute inset-0 z-40 flex items-center justify-center bg-black/80 p-4"
     >
       <div className="flex max-h-[90%] w-full max-w-4xl flex-col border border-amber-500/50 bg-[#0e1a14] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-stone-800 px-6 py-4">
           <div className="flex items-center gap-4">
-            <h2 className="font-display text-3xl font-bold tracking-wide text-amber-300">
-              ARMORY &amp; HERO
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-amber-300 leading-snug">
+              {t.armoryModal.title}
             </h2>
             <span className="font-mono text-sm font-bold tabular-nums text-amber-400">
-              {progress.coins.toLocaleString()} Coins
+              {progress.coins.toLocaleString()} {t.common.coins}
             </span>
           </div>
           <button
             type="button"
-            aria-label="Close armory"
+            aria-label={t.common.close}
             onClick={onClose}
             className="flex h-9 w-9 items-center justify-center border border-stone-700 text-stone-300 hover:border-amber-400 hover:text-amber-300 cursor-pointer"
           >
@@ -312,7 +323,7 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
               className="w-full border border-stone-700 bg-[#0b1410]"
             />
             <div className="mt-2.5 grid grid-cols-4 gap-1" role="group" aria-label="Hero animation preview">
-              {PREVIEW_ANIM_OPTIONS.map((opt) => {
+              {previewAnimOptions.map((opt) => {
                 const active = previewAnim === opt.id;
                 return (
                   <button
@@ -332,9 +343,9 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
               })}
             </div>
             <div className="mt-3 text-xs text-stone-400">
-              Equipped Uniform
+              {t.armoryModal.equippedUniform}
               <div className="text-sm font-bold text-stone-100">
-                {outfits.find((o) => o.id === progress.equippedOutfit)?.name}
+                {equippedOutfitLoc.name}
               </div>
             </div>
             <div className="mt-4 flex md:flex-col gap-2">
@@ -347,7 +358,7 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                     : 'border-stone-700 bg-[#14231b] text-stone-200 hover:border-amber-500/60'
                 }`}
               >
-                Weapons &amp; Upgrades
+                {t.armoryModal.weaponsTab}
               </button>
               <button
                 type="button"
@@ -358,7 +369,7 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                     : 'border-stone-700 bg-[#14231b] text-stone-200 hover:border-amber-500/60'
                 }`}
               >
-                Khmer Outfits &amp; Gear
+                {t.armoryModal.heroTab}
               </button>
             </div>
           </div>
@@ -375,8 +386,12 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                   const enabled = ov ? ov.enabled : true;
                   const requiredMission = ov?.requiredMission ?? 1;
                   const meetsMission = highestMissionReached >= requiredMission;
-                  const displayName = ov?.name ?? baseStats.name;
-                  const displayRole = ov?.role ?? baseStats.role;
+                  const rawName = ov?.name ?? baseStats.name;
+                  const rawRole = ov?.role ?? baseStats.role;
+                  const locWeapon = getLocalizedWeapon(locale, id, {
+                    name: rawName,
+                    role: rawRole,
+                  });
                   const unlockCost = ov ? ov.unlockCost : baseStats.unlockCost;
                   const upgradeCost = ov
                     ? Math.round(ov.upgradeCostBase * level)
@@ -404,24 +419,24 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                         <WeaponThumb weaponId={id} skinId={progress.equippedWeaponSkin} />
                         <div>
                           <div className="flex items-center gap-2">
-                            <h3 className="font-display text-2xl font-bold text-stone-100">
-                              {displayName}
+                            <h3 className="font-display text-xl sm:text-2xl font-bold text-stone-100 leading-snug">
+                              {locWeapon.name}
                             </h3>
                             <span className="font-mono text-xs text-amber-400">
-                              Lv.{level}/5
+                              {t.armoryModal.levelPrefix}{level}/5
                             </span>
                             {!enabled && (
                               <span className="text-[11px] font-semibold text-red-400">
-                                Disabled
+                                {t.armoryModal.disabled}
                               </span>
                             )}
                           </div>
-                          <div className="text-xs text-stone-400">{displayRole}</div>
+                          <div className="text-xs text-stone-400">{locWeapon.role}</div>
                           <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1 font-mono text-xs text-stone-300 tabular-nums">
-                            <span>DMG {displayDamage}</span>
-                            <span>MAG {baseStats.magSize}</span>
-                            <span>ROF {Math.round(1000 / baseStats.fireRateMs)}/s</span>
-                            <span>RELOAD {(baseStats.reloadMs / 1000).toFixed(1)}s</span>
+                            <span>{t.armoryModal.dmg} {displayDamage}</span>
+                            <span>{t.armoryModal.mag} {baseStats.magSize}</span>
+                            <span>{t.armoryModal.rof} {Math.round(1000 / baseStats.fireRateMs)}/s</span>
+                            <span>{t.armoryModal.reload} {(baseStats.reloadMs / 1000).toFixed(1)}s</span>
                           </div>
                         </div>
                       </div>
@@ -429,13 +444,13 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                       <div className="shrink-0">
                         {!enabled ? (
                           <span className="inline-flex items-center gap-1 border border-stone-800 bg-stone-950 px-3 py-2 text-xs font-semibold text-stone-500">
-                            <Lock className="h-3.5 w-3.5" /> Unavailable
+                            <Lock className="h-3.5 w-3.5" /> {t.armoryModal.unavailable}
                           </span>
                         ) : !unlocked ? (
                           <button
                             type="button"
                             disabled={!canAffordUnlock}
-                            onClick={() => handleUnlockWeapon(id, unlockCost, displayName)}
+                            onClick={() => handleUnlockWeapon(id, unlockCost, rawName)}
                             className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold whitespace-nowrap ${
                               canAffordUnlock
                                 ? 'bg-amber-500 text-stone-950 hover:bg-amber-400 cursor-pointer'
@@ -444,14 +459,14 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                           >
                             <Lock className="h-3.5 w-3.5" />
                             {!meetsMission
-                              ? `Requires Mission ${requiredMission}`
-                              : `Unlock · ${unlockCost} Coins`}
+                              ? `${t.armoryModal.requiresMission} ${requiredMission}`
+                              : `${t.armoryModal.unlock} · ${unlockCost} ${t.common.coins}`}
                           </button>
                         ) : level < 5 ? (
                           <button
                             type="button"
                             disabled={!canAffordUpgrade}
-                            onClick={() => handleUpgradeWeapon(id, upgradeCost, displayName)}
+                            onClick={() => handleUpgradeWeapon(id, upgradeCost, rawName)}
                             className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold whitespace-nowrap ${
                               canAffordUpgrade
                                 ? 'bg-emerald-500 text-stone-950 hover:bg-emerald-400 cursor-pointer'
@@ -459,11 +474,11 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                             }`}
                           >
                             <ArrowUp className="h-3.5 w-3.5" />
-                            Upgrade · {upgradeCost} Coins
+                            {t.armoryModal.upgrade} · {upgradeCost} {t.common.coins}
                           </button>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-300">
-                            <Check className="h-4 w-4" /> Max Level
+                            <Check className="h-4 w-4" /> {t.armoryModal.maxLevel}
                           </span>
                         )}
                       </div>
@@ -476,7 +491,7 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                 {/* Outfits */}
                 <div>
                   <h3 className="font-display text-xl font-bold tracking-wide text-amber-300">
-                    KHMER TACTICAL UNIFORMS
+                    {t.armoryModal.uniformsHeading}
                   </h3>
                   <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {outfits.map((o) => {
@@ -484,6 +499,7 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                       const equipped = progress.equippedOutfit === o.id;
                       const meetsMission = highestMissionReached >= o.requiredMission;
                       const canBuy = o.enabled && meetsMission && progress.coins >= o.unlockCost;
+                      const locO = getLocalizedOutfit(locale, o.id, o);
                       return (
                         <div
                           key={o.id}
@@ -496,7 +512,7 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-sm text-stone-100">{o.name}</span>
+                            <span className="font-semibold text-sm text-stone-100">{locO.name}</span>
                             <span className="flex gap-1">
                               <span
                                 className="inline-block h-3.5 w-3.5 border border-black"
@@ -508,7 +524,7 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                               />
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-stone-400">{o.description}</p>
+                          <p className="mt-1 text-xs text-stone-400">{locO.description}</p>
                           <button
                             type="button"
                             disabled={!unlocked && !canBuy}
@@ -524,14 +540,14 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                             }`}
                           >
                             {equipped
-                              ? 'Equipped'
+                              ? t.armoryModal.equipped
                               : unlocked
-                              ? 'Equip Uniform'
+                              ? t.armoryModal.equipUniform
                               : !o.enabled
-                              ? 'Unavailable'
+                              ? t.armoryModal.unavailable
                               : !meetsMission
-                              ? `Requires Mission ${o.requiredMission}`
-                              : `Unlock · ${o.unlockCost} Coins`}
+                              ? `${t.armoryModal.requiresMission} ${o.requiredMission}`
+                              : `${t.armoryModal.unlock} · ${o.unlockCost} ${t.common.coins}`}
                           </button>
                         </div>
                       );
@@ -542,11 +558,12 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                 {/* Headgear & Hair */}
                 <div>
                   <h3 className="font-display text-xl font-bold tracking-wide text-amber-300">
-                    HEADGEAR &amp; KRAMA STYLE
+                    {t.armoryModal.headgearHeading}
                   </h3>
                   <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {HAIR_LIST.map((h) => {
                       const active = progress.equippedHair === h.id;
+                      const locH = getLocalizedHair(locale, h.id);
                       return (
                         <button
                           key={h.id}
@@ -558,8 +575,8 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                               : 'border-stone-700 bg-[#14231b] hover:border-amber-500/60'
                           }`}
                         >
-                          <div className="text-sm font-bold text-stone-100">{h.name}</div>
-                          <div className="mt-1 text-xs text-stone-400">{h.description}</div>
+                          <div className="text-sm font-bold text-stone-100">{locH.name}</div>
+                          <div className="mt-1 text-xs text-stone-400">{locH.description}</div>
                         </button>
                       );
                     })}
@@ -569,12 +586,13 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                 {/* Weapon Skins */}
                 <div>
                   <h3 className="font-display text-xl font-bold tracking-wide text-amber-300">
-                    WEAPON FINISHES
+                    {t.armoryModal.finishesHeading}
                   </h3>
                   <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {Object.values(WEAPON_SKINS).map((skin) => {
                       const active = progress.equippedWeaponSkin === skin.id;
                       const affordable = skin.unlockCost === 0 || progress.coins >= skin.unlockCost;
+                      const skinName = getLocalizedWeaponSkinName(locale, skin.id);
                       return (
                         <button
                           key={skin.id}
@@ -590,7 +608,7 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-bold text-stone-100">{skin.name}</span>
+                            <span className="text-sm font-bold text-stone-100">{skinName}</span>
                             <span
                               className="h-3.5 w-6 border border-black"
                               style={{ backgroundColor: skin.trimColor }}
@@ -598,10 +616,10 @@ export const ArmoryModal: React.FC<ArmoryModalProps> = ({
                           </div>
                           <div className="mt-1 text-xs text-stone-400">
                             {active
-                              ? 'Active'
+                              ? t.armoryModal.active
                               : skin.unlockCost === 0
-                              ? 'Standard Issue'
-                              : `${skin.unlockCost} Coins`}
+                              ? t.armoryModal.standardIssue
+                              : `${skin.unlockCost} ${t.common.coins}`}
                           </div>
                         </button>
                       );

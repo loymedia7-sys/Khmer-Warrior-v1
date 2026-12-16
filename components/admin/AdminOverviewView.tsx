@@ -11,6 +11,8 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
+import { useLanguage } from '@/components/LanguageProvider';
+import { getLocalizedMission } from '@/lib/i18n/translations';
 import { AdminDatasetBundle } from '@/lib/firebase/service';
 import { LivePlayerRecord } from '@/lib/game/types';
 import {
@@ -30,24 +32,25 @@ interface AdminOverviewViewProps {
   nowTick: number;
 }
 
-const DATE_PRESETS: { id: DateFilterPreset; label: string }[] = [
-  { id: 'today', label: 'Today' },
-  { id: 'yesterday', label: 'Yesterday' },
-  { id: '7d', label: 'Last 7 Days' },
-  { id: '30d', label: 'Last 30 Days' },
-  { id: 'month', label: 'This Month' },
-  { id: 'all', label: 'All Time' },
-  { id: 'custom', label: 'Custom' },
-];
-
 export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
   data,
   livePlayers,
   nowTick,
 }) => {
+  const { locale, t } = useLanguage();
   const [preset, setPreset] = useState<DateFilterPreset>('all');
   const [customStart, setCustomStart] = useState('');
   const [customEnd, setCustomEnd] = useState('');
+
+  const datePresets: { id: DateFilterPreset; label: string }[] = [
+    { id: 'today', label: t.admin.overview.today },
+    { id: 'yesterday', label: t.admin.overview.yesterday },
+    { id: '7d', label: t.admin.overview.last7d },
+    { id: '30d', label: t.admin.overview.last30d },
+    { id: 'month', label: t.admin.overview.thisMonth },
+    { id: 'all', label: t.admin.overview.allTime },
+    { id: 'custom', label: t.admin.overview.custom },
+  ];
 
   const bounds = useMemo(
     () => getDateRangeBounds(preset, customStart, customEnd, nowTick),
@@ -93,58 +96,66 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
 
   const kpis = [
     {
-      label: 'Total Players',
+      id: 'totalPlayers',
+      label: t.admin.overview.totalPlayers,
       value: metrics.totalPlayers.toLocaleString(),
       sub: `${metrics.newPlayersInRange} in filter`,
       icon: Users,
       accent: 'text-amber-400',
     },
     {
-      label: 'Online Players',
+      id: 'onlinePlayers',
+      label: t.admin.overview.onlinePlayers,
       value: metrics.onlinePlayers.toLocaleString(),
       sub: '45s live heartbeat',
       icon: Activity,
       accent: 'text-emerald-400',
     },
     {
-      label: 'New Players Today',
+      id: 'newPlayersToday',
+      label: t.admin.overview.newPlayersToday,
       value: metrics.newPlayersToday.toLocaleString(),
-      sub: 'Registered today',
+      sub: t.admin.overview.today,
       icon: UserPlus,
       accent: 'text-amber-300',
     },
     {
-      label: 'Total Games Played',
+      id: 'totalGamesPlayed',
+      label: t.admin.overview.totalGamesPlayed,
       value: metrics.totalGamesPlayed.toLocaleString(),
-      sub: `Avg ${formatDuration(metrics.avgPlaytimeSec)} / run`,
+      sub: `${t.admin.overview.avgPlaytime}: ${formatDuration(metrics.avgPlaytimeSec)}`,
       icon: Gamepad2,
       accent: 'text-purple-300',
     },
     {
-      label: 'Total Playtime',
+      id: 'totalPlaytime',
+      label: t.admin.overview.totalPlaytime,
       value: formatDuration(metrics.totalPlaytimeSec),
-      sub: 'Logged gameplay duration',
+      sub: t.admin.overview.totalPlaytime,
       icon: Clock,
       accent: 'text-amber-400',
     },
     {
-      label: 'Total Coins Earned',
+      id: 'totalCoinsEarned',
+      label: t.admin.overview.totalCoinsEarned,
       value: metrics.totalCoinsEarned.toLocaleString(),
-      sub: 'Mission & battle rewards',
+      sub: t.common.coins,
       icon: Coins,
       accent: 'text-yellow-400',
     },
     {
-      label: 'Missions Completed',
+      id: 'missionsCompleted',
+      label: t.admin.overview.missionsCompleted,
       value: metrics.missionsCompleted.toLocaleString(),
-      sub: 'Campaign victories',
+      sub: t.missionsModal.cleared,
       icon: Flag,
       accent: 'text-emerald-400',
     },
     {
-      label: 'Banned Players',
+      id: 'bannedPlayers',
+      label: t.admin.overview.bannedPlayers,
       value: metrics.bannedPlayers.toLocaleString(),
-      sub: 'Restricted accounts',
+      sub: t.admin.settings.restricted,
       icon: Ban,
       accent: 'text-red-400',
     },
@@ -155,7 +166,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
       {/* Date Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border border-purple-900/50 bg-[#130c22] p-4">
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Date range filter">
-          {DATE_PRESETS.map((item) => {
+          {datePresets.map((item) => {
             const active = preset === item.id;
             return (
               <button
@@ -178,7 +189,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
         {preset === 'custom' && (
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <label className="flex items-center gap-1.5 text-stone-400">
-              From
+              {t.admin.overview.from}
               <input
                 type="date"
                 value={customStart}
@@ -187,7 +198,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
               />
             </label>
             <label className="flex items-center gap-1.5 text-stone-400">
-              To
+              {t.admin.overview.to}
               <input
                 type="date"
                 value={customEnd}
@@ -205,7 +216,7 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
           const Icon = kpi.icon;
           return (
             <div
-              key={kpi.label}
+              key={kpi.id}
               className="border border-purple-900/50 bg-[#130c22] p-5 flex flex-col justify-between"
             >
               <div className="flex items-center justify-between gap-2">
@@ -226,31 +237,41 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
       {/* Engagement Strip: DAU / WAU / MAU / Avg Playtime / Retention */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 border border-purple-900/50 bg-[#130c22] p-4">
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-stone-400">DAU (24h)</div>
+          <div className="text-[11px] uppercase tracking-wider text-stone-400">
+            {t.admin.overview.dau}
+          </div>
           <div className="mt-1 font-mono text-xl font-bold tabular-nums text-amber-300">
             {metrics.dau.toLocaleString()}
           </div>
         </div>
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-stone-400">WAU (7d)</div>
+          <div className="text-[11px] uppercase tracking-wider text-stone-400">
+            {t.admin.overview.wau}
+          </div>
           <div className="mt-1 font-mono text-xl font-bold tabular-nums text-amber-300">
             {metrics.wau.toLocaleString()}
           </div>
         </div>
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-stone-400">MAU (30d)</div>
+          <div className="text-[11px] uppercase tracking-wider text-stone-400">
+            {t.admin.overview.mau}
+          </div>
           <div className="mt-1 font-mono text-xl font-bold tabular-nums text-amber-300">
             {metrics.mau.toLocaleString()}
           </div>
         </div>
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-stone-400">Avg Playtime</div>
+          <div className="text-[11px] uppercase tracking-wider text-stone-400">
+            {t.admin.overview.avgPlaytime}
+          </div>
           <div className="mt-1 font-mono text-xl font-bold tabular-nums text-stone-100">
             {formatDuration(metrics.avgPlaytimeSec)}
           </div>
         </div>
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-stone-400">Player Retention</div>
+          <div className="text-[11px] uppercase tracking-wider text-stone-400">
+            {t.admin.overview.retention}
+          </div>
           <div className="mt-1 font-mono text-xl font-bold tabular-nums text-emerald-400">
             {metrics.retentionPercent}%
           </div>
@@ -260,8 +281,8 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
       {/* Charts Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <DailyLineChart
-          title="REGISTRATIONS & DAILY SESSIONS"
-          subtitle={`Last ${dailyDays} days from live Firestore records`}
+          title={t.admin.overview.chartSessionsTitle}
+          subtitle={`${dailyDays}d · Cloud Firestore`}
           data={dailySeries}
           series={[
             { key: 'sessions', label: 'Daily Sessions', color: '#eab308' },
@@ -271,15 +292,15 @@ export const AdminOverviewView: React.FC<AdminOverviewViewProps> = ({
         />
 
         <HorizontalBarChart
-          title="MOST POPULAR MISSIONS"
-          subtitle="Total deployments across all 5 Khmer Warrior operations"
+          title={t.admin.overview.chartMissionsTitle}
+          subtitle={t.nav.missions}
           barColor="#eab308"
           items={missionRows.map((m) => ({
             id: String(m.missionId),
-            label: `${m.code} · ${m.name}`,
-            sublabel: `${m.completionRate}% clear rate`,
+            label: `${m.code} · ${getLocalizedMission(locale, m.missionId, m).name}`,
+            sublabel: `${m.completionRate}%`,
             value: m.plays,
-            valueLabel: `${m.plays} plays`,
+            valueLabel: `${m.plays}`,
           }))}
           emptyMessage="No mission runs recorded yet."
         />

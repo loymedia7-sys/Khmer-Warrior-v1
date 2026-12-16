@@ -6,10 +6,12 @@ import { useRouter } from 'next/navigation';
 import { Ban, Home, Loader2, LogOut } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { KhmerWarriorApp } from '@/components/KhmerWarriorApp';
+import { useLanguage } from '@/components/LanguageProvider';
 
 export default function GamePlayPage() {
   const router = useRouter();
   const { authReady, profileReady, user, banned, needsOnboarding, signOutUser } = useAuth();
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (!authReady) return;
@@ -31,14 +33,14 @@ export default function GamePlayPage() {
           <Loader2 className="h-8 w-8 animate-spin text-amber-400" />
           <div>
             <div className="font-display text-3xl font-bold tracking-wider text-amber-300">
-              KHMER WARRIOR
+              {t.common.brandTitle}
             </div>
             <p className="mt-1 text-xs text-stone-400">
               {!authReady
-                ? 'Verifying operative session...'
+                ? t.gameGate.verifyingSession
                 : !user
-                ? 'Redirecting to player login...'
-                : 'Loading tactical profile & armory...'}
+                ? t.gameGate.redirectingLogin
+                : t.gameGate.loadingProfile}
             </p>
           </div>
         </div>
@@ -54,11 +56,10 @@ export default function GamePlayPage() {
             <Ban className="h-6 w-6" />
           </div>
           <h1 className="mt-4 font-display text-3xl font-bold tracking-wide text-red-300">
-            ACCOUNT SUSPENDED
+            {t.gameGate.suspendedTitle}
           </h1>
           <p className="mt-2 text-sm text-stone-300 leading-relaxed">
-            Your Khmer Warrior account has been restricted by an administrator. Gameplay deployment
-            and leaderboard submissions are currently disabled.
+            {t.gameGate.suspendedDesc}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
@@ -66,7 +67,7 @@ export default function GamePlayPage() {
               className="inline-flex items-center gap-2 border border-stone-700 bg-[#1b1228] px-4 py-2 text-xs font-semibold text-stone-200 hover:border-amber-400 hover:text-amber-300 transition-colors"
             >
               <Home className="h-4 w-4" />
-              Return Home
+              {t.gameGate.returnHome}
             </Link>
             <button
               type="button"
@@ -74,7 +75,7 @@ export default function GamePlayPage() {
               className="inline-flex items-center gap-2 bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-500 transition-colors cursor-pointer"
             >
               <LogOut className="h-4 w-4" />
-              Sign Out
+              {t.common.signOut}
             </button>
           </div>
         </div>

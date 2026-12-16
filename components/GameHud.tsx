@@ -4,8 +4,10 @@ import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import { Pause, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import heroPortrait from '@/src/assets/images/khmer_hero_portrait_1797322058454.jpg';
+import { useLanguage } from '@/components/LanguageProvider';
 import { HudSnapshot, WeaponId } from '@/lib/game/types';
-import { WEAPON_ORDER, WEAPONS } from '@/lib/game/weapons';
+import { WEAPON_ORDER } from '@/lib/game/weapons';
+import { getLocalizedMission, getLocalizedWeapon } from '@/lib/i18n/translations';
 
 const WEAPON_ICON_MAP: Record<WeaponId, string> = {
   pistol: '/assets/aistudio/Gemini_Generated_Image_xor4pcxor4pcxor4_70a42463.png',
@@ -48,10 +50,16 @@ export const GameHud: React.FC<GameHudProps> = ({
   onTouchJump,
   onTouchGrenade,
 }) => {
+  const { locale, t } = useLanguage();
   const hpPct = Math.max(0, Math.min(100, (hud.hp / Math.max(1, hud.maxHp)) * 100));
   const trailPct = Math.max(hpPct, Math.min(100, (hud.displayHp / Math.max(1, hud.maxHp)) * 100));
   const bossPct = Math.max(0, Math.min(100, (hud.bossHp / Math.max(1, hud.bossMaxHp)) * 100));
-  const activeWeapon = WEAPONS[hud.weaponId];
+  const activeWeaponLoc = getLocalizedWeapon(locale, hud.weaponId);
+  const locMission = getLocalizedMission(locale, hud.missionId, {
+    name: hud.missionName,
+    objectiveText: hud.objectiveText,
+    bossName: hud.bossName,
+  });
 
   // Virtual joystick touch tracking (handles standard & 90deg CSS landscape rotation)
   const joyBaseRef = useRef<HTMLDivElement | null>(null);
@@ -104,7 +112,7 @@ export const GameHud: React.FC<GameHudProps> = ({
           <div className="min-w-[104px] sm:min-w-[176px]">
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-[11px] font-bold tracking-wider text-amber-300 uppercase">
-                HP
+                {t.hud.hp}
               </span>
               <span
                 data-testid="hud-hp"
@@ -127,7 +135,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             </div>
             <div className="mt-1 flex items-center justify-between text-[10px] sm:text-[11px] text-stone-300">
               <span className="font-mono tabular-nums">
-                Grn: <strong className="text-orange-300">{hud.grenades}</strong>
+                {t.hud.grenadeShort}: <strong className="text-orange-300">{hud.grenades}</strong>
               </span>
               <span className="font-mono tabular-nums text-stone-400">
                 {hud.progressPercent}%
@@ -140,14 +148,14 @@ export const GameHud: React.FC<GameHudProps> = ({
         <div className="hidden md:flex flex-col items-center max-w-md">
           <div className="border border-stone-700/80 bg-[#0d1813]/90 px-4 py-1.5 text-center shadow-[0_4px_14px_rgba(0,0,0,0.65)]">
             <div className="text-[10px] font-bold tracking-widest text-amber-400 uppercase">
-              Mission {hud.missionId} · {hud.missionName}
+              {t.hud.missionPrefix} {hud.missionId} · {locMission.name}
             </div>
-            <div className="text-xs font-semibold text-stone-100">{hud.objectiveText}</div>
+            <div className="text-xs font-semibold text-stone-100">{locMission.objectiveText}</div>
           </div>
           {hud.bossActive && (
             <div className="mt-2 w-72 border border-red-500/70 bg-[#1a0d0e]/95 p-2 shadow-[0_6px_18px_rgba(0,0,0,0.8)]">
               <div className="flex items-center justify-between text-xs font-bold text-red-300">
-                <span className="uppercase tracking-wide">{hud.bossName}</span>
+                <span className="uppercase tracking-wide">{locMission.bossName}</span>
                 <span className="font-mono tabular-nums">
                   {hud.bossHp}/{hud.bossMaxHp}
                 </span>
@@ -166,7 +174,7 @@ export const GameHud: React.FC<GameHudProps> = ({
         <div className="flex items-start gap-1.5 sm:gap-2">
           <div className="border border-stone-700/80 bg-[#0d1813]/92 px-2 sm:px-3 py-1 sm:py-1.5 text-right shadow-[0_4px_14px_rgba(0,0,0,0.65)]">
             <div className="text-[9px] sm:text-[10px] font-bold tracking-widest text-stone-400 uppercase">
-              Score
+              {t.hud.score}
             </div>
             <div
               data-testid="hud-score"
@@ -175,7 +183,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               {hud.score.toLocaleString()}
             </div>
             <div className="font-mono text-[10px] sm:text-[11px] font-semibold tabular-nums text-amber-400">
-              {hud.coins.toLocaleString()} c
+              {hud.coins.toLocaleString()} {t.common.coinsShort}
             </div>
           </div>
 
@@ -183,7 +191,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             <button
               type="button"
               tabIndex={-1}
-              aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+              aria-label={muted ? t.hud.unmuteAudio : t.hud.muteAudio}
               onClick={(e) => {
                 e.currentTarget.blur();
                 onToggleMute();
@@ -195,7 +203,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             <button
               type="button"
               tabIndex={-1}
-              aria-label="Restart mission"
+              aria-label={t.hud.restartMission}
               onClick={(e) => {
                 e.currentTarget.blur();
                 onRestart();
@@ -207,7 +215,7 @@ export const GameHud: React.FC<GameHudProps> = ({
             <button
               type="button"
               tabIndex={-1}
-              aria-label="Pause game"
+              aria-label={t.hud.pauseGame}
               onClick={(e) => {
                 e.currentTarget.blur();
                 onPause();
@@ -224,7 +232,7 @@ export const GameHud: React.FC<GameHudProps> = ({
       {hud.bossActive && (
         <div className="md:hidden mx-auto mt-1 w-60 border border-red-500/70 bg-[#1a0d0e]/95 p-1.5">
           <div className="flex justify-between text-[11px] font-bold text-red-300">
-            <span>{hud.bossName}</span>
+            <span>{locMission.bossName}</span>
             <span className="font-mono tabular-nums">{Math.round(bossPct)}%</span>
           </div>
           <div className="mt-1 h-2 w-full bg-stone-950">
@@ -243,15 +251,15 @@ export const GameHud: React.FC<GameHudProps> = ({
               aria-label="Movement joystick"
               onTouchStart={(e) => {
                 if (joyTouchId.current !== null) return;
-                const t = e.changedTouches[0];
-                joyTouchId.current = t.identifier;
-                updateJoystickFromPoint(t.clientX, t.clientY);
+                const tTouch = e.changedTouches[0];
+                joyTouchId.current = tTouch.identifier;
+                updateJoystickFromPoint(tTouch.clientX, tTouch.clientY);
               }}
               onTouchMove={(e) => {
                 for (let i = 0; i < e.changedTouches.length; i++) {
-                  const t = e.changedTouches[i];
-                  if (t.identifier === joyTouchId.current) {
-                    updateJoystickFromPoint(t.clientX, t.clientY);
+                  const tTouch = e.changedTouches[i];
+                  if (tTouch.identifier === joyTouchId.current) {
+                    updateJoystickFromPoint(tTouch.clientX, tTouch.clientY);
                     break;
                   }
                 }
@@ -292,7 +300,7 @@ export const GameHud: React.FC<GameHudProps> = ({
         {/* Bottom-Center: Compact PNG Weapon Icon Switcher & Ammo Readout */}
         <div className="pointer-events-auto flex flex-col items-center gap-1">
           <div className="flex items-center gap-2 border border-stone-700/90 bg-[#0d1813]/92 px-2.5 py-0.5 text-[11px] sm:text-xs">
-            <span className="font-bold text-amber-300">{activeWeapon.shortName}</span>
+            <span className="font-bold text-amber-300">{activeWeaponLoc.shortName}</span>
             <span aria-hidden="true" className="text-stone-600">·</span>
             <button
               type="button"
@@ -304,7 +312,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               className="font-mono font-bold tabular-nums text-stone-100 hover:text-amber-300 cursor-pointer"
             >
               {hud.reloading
-                ? `RELOAD ${Math.round(hud.reloadProgress * 100)}%`
+                ? `${t.hud.reload} ${Math.round(hud.reloadProgress * 100)}%`
                 : `${hud.ammo}/${hud.magSize}`}
             </button>
           </div>
@@ -313,15 +321,15 @@ export const GameHud: React.FC<GameHudProps> = ({
             {WEAPON_ORDER.map((id: WeaponId, index: number) => {
               const unlocked = hud.unlockedWeapons.includes(id);
               const selected = hud.weaponId === id;
-              const def = WEAPONS[id];
+              const defLoc = getLocalizedWeapon(locale, id);
               return (
                 <button
                   key={id}
                   type="button"
                   tabIndex={-1}
                   disabled={!unlocked}
-                  title={`${index + 1}. ${def.name}`}
-                  aria-label={`Select ${def.shortName}`}
+                  title={`${index + 1}. ${defLoc.name}`}
+                  aria-label={defLoc.shortName}
                   onClick={(e) => {
                     e.currentTarget.blur();
                     onSelectWeapon(index + 1);
@@ -343,7 +351,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                   </span>
                   <img
                     src={WEAPON_ICON_MAP[id]}
-                    alt={def.shortName}
+                    alt={defLoc.shortName}
                     className="h-5 w-9 sm:h-6 sm:w-11 object-contain pointer-events-none select-none"
                   />
                 </button>
@@ -360,7 +368,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 <button
                   type="button"
                   tabIndex={-1}
-                  aria-label="Jump"
+                  aria-label={t.hud.jump}
                   onTouchStart={(e) => {
                     e.preventDefault();
                     onTouchJump(true);
@@ -374,12 +382,12 @@ export const GameHud: React.FC<GameHudProps> = ({
                   onMouseUp={() => onTouchJump(false)}
                   className="flex h-13 w-13 sm:h-14 sm:w-14 items-center justify-center rounded-full border-2 border-emerald-400 bg-emerald-700/90 text-[11px] font-bold tracking-wide text-white shadow-lg active:scale-95"
                 >
-                  JUMP
+                  {t.hud.jump}
                 </button>
                 <button
                   type="button"
                   tabIndex={-1}
-                  aria-label="Throw grenade"
+                  aria-label={t.hud.grenadeShort}
                   onTouchStart={(e) => {
                     e.preventDefault();
                     onTouchGrenade();
@@ -389,7 +397,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 >
                   <img
                     src={GRENADE_ICON_SRC}
-                    alt="Grenade"
+                    alt={t.hud.grenadeShort}
                     className="h-full w-full object-contain pointer-events-none select-none"
                   />
                 </button>
@@ -397,7 +405,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               <button
                 type="button"
                 tabIndex={-1}
-                aria-label="Shoot weapon"
+                aria-label={t.hud.fire}
                 onTouchStart={(e) => {
                   e.preventDefault();
                   onTouchShoot(true);
@@ -411,7 +419,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 onMouseUp={() => onTouchShoot(false)}
                 className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full border-2 border-amber-300 bg-red-700/90 font-display text-lg sm:text-xl font-bold tracking-wider text-white shadow-xl active:scale-95"
               >
-                FIRE
+                {t.hud.fire}
               </button>
             </div>
           )}

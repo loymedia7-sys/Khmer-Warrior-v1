@@ -8,9 +8,15 @@ import { ArrowRight, Crosshair, Menu, Play, Shield, Smartphone, Trophy, X } from
 import titleBackdrop from '@/src/assets/images/khmer_title_backdrop_1797322051774.jpg';
 import heroPortrait from '@/src/assets/images/khmer_hero_portrait_1797322058454.jpg';
 import { useAuth } from '@/components/AuthProvider';
+import { LanguageToggle, useLanguage } from '@/components/LanguageProvider';
 import { fetchActiveAnnouncements, fetchCatalogOverrides } from '@/lib/firebase/service';
 import { AnnouncementRecord, WeaponId } from '@/lib/game/types';
 import { WEAPON_ORDER } from '@/lib/game/weapons';
+import {
+  getLocalizedMission,
+  getLocalizedOutfit,
+  getLocalizedWeapon,
+} from '@/lib/i18n/translations';
 import { mergeCatalogs, MergedMissionItem, MergedOutfitItem, MergedWeaponItem } from '@/lib/platform/analytics';
 
 const BOSS_ART_BY_MISSION: Record<number, string> = {
@@ -32,6 +38,7 @@ const WEAPON_ART_BY_ID: Record<WeaponId, string> = {
 export const HomeLandingPage: React.FC = () => {
   const router = useRouter();
   const { authReady, user, account, progress, isAdmin, signOutUser } = useAuth();
+  const { locale, t } = useLanguage();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [announcements, setAnnouncements] = useState<AnnouncementRecord[]>([]);
   const [missions, setMissions] = useState<MergedMissionItem[]>(() => mergeCatalogs().missions);
@@ -65,6 +72,7 @@ export const HomeLandingPage: React.FC = () => {
   };
 
   const selectedWeapon = weapons[activeWeaponTab];
+  const selectedWeaponLoc = getLocalizedWeapon(locale, selectedWeapon.id, selectedWeapon);
 
   return (
     <div className="min-h-screen bg-[#0a120e] text-stone-100">
@@ -75,7 +83,7 @@ export const HomeLandingPage: React.FC = () => {
             href="/home"
             className="font-display text-2xl font-bold tracking-wider text-amber-400 whitespace-nowrap shrink-0"
           >
-            KHMER WARRIOR
+            {t.common.brandTitle}
           </Link>
 
           <nav
@@ -86,39 +94,39 @@ export const HomeLandingPage: React.FC = () => {
               href="#story"
               className="hover:text-amber-300 transition-colors whitespace-nowrap shrink-0"
             >
-              Story
+              {t.nav.story}
             </a>
             <a
               href="#missions"
               className="hover:text-amber-300 transition-colors whitespace-nowrap shrink-0"
             >
-              Missions
+              {t.nav.missions}
             </a>
             <a
               href="#arsenal"
               className="hover:text-amber-300 transition-colors whitespace-nowrap shrink-0"
             >
-              Arsenal
+              {t.nav.arsenal}
             </a>
             <a
               href="#features"
               className="hover:text-amber-300 transition-colors whitespace-nowrap shrink-0"
             >
-              Features
+              {t.nav.features}
             </a>
             {isAdmin ? (
               <Link
                 href="/admin"
                 className="text-red-300 hover:text-red-200 transition-colors whitespace-nowrap shrink-0"
               >
-                Admin
+                {t.common.admin}
               </Link>
             ) : !user ? (
               <Link
                 href="/login"
                 className="hover:text-amber-300 transition-colors whitespace-nowrap shrink-0"
               >
-                Sign In
+                {t.common.signIn}
               </Link>
             ) : null}
           </nav>
@@ -130,7 +138,7 @@ export const HomeLandingPage: React.FC = () => {
               className="inline-flex items-center gap-2 bg-amber-500 px-5 py-2.5 text-sm font-bold text-stone-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Play className="h-4 w-4 fill-stone-950" />
-              Play Now
+              {t.home.playNow}
             </button>
             <button
               type="button"
@@ -150,21 +158,25 @@ export const HomeLandingPage: React.FC = () => {
             className="border-t border-stone-800 bg-[#0c1611] px-6 py-4 md:hidden"
           >
             <div className="flex flex-col gap-3 text-sm font-semibold text-stone-200">
+              <div className="flex items-center justify-between pb-2 border-b border-stone-800/80">
+                <span className="text-xs text-stone-400">{t.common.languageLabel}</span>
+                <LanguageToggle />
+              </div>
               <a href="#story" onClick={() => setMobileNavOpen(false)} className="py-1 hover:text-amber-300">
-                Story
+                {t.nav.story}
               </a>
               <a href="#missions" onClick={() => setMobileNavOpen(false)} className="py-1 hover:text-amber-300">
-                Missions
+                {t.nav.missions}
               </a>
               <a href="#arsenal" onClick={() => setMobileNavOpen(false)} className="py-1 hover:text-amber-300">
-                Arsenal
+                {t.nav.arsenal}
               </a>
               <a href="#features" onClick={() => setMobileNavOpen(false)} className="py-1 hover:text-amber-300">
-                Features
+                {t.nav.features}
               </a>
               {isAdmin && (
                 <Link href="/admin" onClick={() => setMobileNavOpen(false)} className="py-1 text-red-300">
-                  Admin Dashboard
+                  {t.nav.adminDashboard}
                 </Link>
               )}
               {user ? (
@@ -176,11 +188,11 @@ export const HomeLandingPage: React.FC = () => {
                   }}
                   className="py-1 text-left text-stone-400 hover:text-stone-200 cursor-pointer"
                 >
-                  Sign Out ({account?.username || user.displayName || 'Player'})
+                  {t.common.signOut} ({account?.username || user.displayName || t.title.soldier})
                 </button>
               ) : (
                 <Link href="/login" onClick={() => setMobileNavOpen(false)} className="py-1 text-amber-300">
-                  Sign In / Create Account
+                  {t.common.signIn} / {t.login.tabRegister}
                 </Link>
               )}
             </div>
@@ -202,7 +214,7 @@ export const HomeLandingPage: React.FC = () => {
               onClick={handlePlayNow}
               className="font-semibold text-amber-300 hover:text-amber-200 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Launch Game
+              {t.home.launchGame}
             </button>
           </div>
         </div>
@@ -224,41 +236,44 @@ export const HomeLandingPage: React.FC = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-[#0a120e] via-transparent to-[#09120e]/35" />
           </div>
 
-          <div className="relative z-10 mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28 lg:py-32">
-            <div className="max-w-2xl">
+          <div className="relative z-10 mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24 lg:py-28">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold tracking-wider text-amber-400">
-                <span className="whitespace-nowrap">Cambodian 2D Run-and-Gun Action</span>
+                <span className="whitespace-nowrap">{t.home.heroKickerLeft}</span>
                 <span aria-hidden="true" className="hidden sm:inline text-stone-600">·</span>
-                <span className="whitespace-nowrap text-amber-300/90">Browser &amp; Mobile Ready</span>
+                <span className="whitespace-nowrap text-amber-300/90">{t.home.heroKickerRight}</span>
               </div>
+              <LanguageToggle />
+            </div>
 
+            <div className="max-w-2xl">
               <h1
-                className="mt-4 font-display font-bold leading-[0.95] tracking-tight text-stone-50"
-                style={{ fontSize: 'clamp(2.75rem, 6vw, 4.75rem)', textWrap: 'balance' }}
+                className={`font-display font-bold tracking-tight text-stone-50 ${
+                  locale === 'km' ? 'leading-[1.2]' : 'leading-[0.95]'
+                }`}
+                style={{ fontSize: locale === 'km' ? 'clamp(2.2rem, 4.8vw, 3.85rem)' : 'clamp(2.75rem, 6vw, 4.75rem)', textWrap: 'balance' }}
               >
-                Defend the Kingdom Across Five Frontlines
+                {t.home.heroTitle}
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-relaxed text-stone-300">
-                Step into the boots of an elite Khmer ranger armed with classic Krama gear and heavy
-                firepower. Rescue captive villagers from Cardamom rainforest outposts to the Storm
-                Citadel Spire and dismantle five armored war machines.
+                {t.home.heroDesc}
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   onClick={handlePlayNow}
-                  className="inline-flex items-center gap-2.5 border-2 border-amber-300 bg-amber-500 px-7 py-3.5 font-display text-2xl font-bold tracking-wider text-stone-950 shadow-[0_8px_24px_rgba(0,0,0,0.55)] hover:bg-amber-400 transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-2.5 border-2 border-amber-300 bg-amber-500 px-7 py-3.5 font-display text-xl sm:text-2xl font-bold tracking-wider text-stone-950 shadow-[0_8px_24px_rgba(0,0,0,0.55)] hover:bg-amber-400 transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <Play className="h-5 w-5 fill-stone-950" />
-                  {user ? 'Continue Campaign' : 'Play Now'}
+                  {user ? t.home.continueCampaign : t.home.playNow}
                 </button>
                 <a
                   href="#missions"
                   className="inline-flex items-center gap-2 border border-stone-600 bg-[#101c16]/90 px-6 py-3.5 text-sm font-semibold text-stone-100 hover:border-amber-400 hover:text-amber-300 transition-colors whitespace-nowrap"
                 >
-                  Explore Missions
+                  {t.home.exploreMissions}
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </div>
@@ -266,19 +281,24 @@ export const HomeLandingPage: React.FC = () => {
               {authReady && user && (
                 <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-300">
                   <span>
-                    Signed in as <strong className="text-amber-300">{account?.username || user.displayName || 'Warrior'}</strong>
+                    {t.home.signedInAs}{' '}
+                    <strong className="text-amber-300">{account?.username || user.displayName || t.title.soldier}</strong>
                   </span>
                   <span aria-hidden="true" className="text-stone-600">·</span>
-                  <span className="font-mono tabular-nums">Best Score {progress.bestScore.toLocaleString()}</span>
+                  <span className="font-mono tabular-nums">
+                    {t.home.bestScore} {progress.bestScore.toLocaleString()}
+                  </span>
                   <span aria-hidden="true" className="text-stone-600">·</span>
-                  <span className="font-mono tabular-nums">{progress.coins.toLocaleString()} Coins</span>
+                  <span className="font-mono tabular-nums">
+                    {progress.coins.toLocaleString()} {t.common.coins}
+                  </span>
                   <span aria-hidden="true" className="text-stone-600">·</span>
                   <button
                     type="button"
                     onClick={signOutUser}
                     className="text-stone-400 underline hover:text-stone-200 cursor-pointer"
                   >
-                    Sign Out
+                    {t.common.signOut}
                   </button>
                 </div>
               )}
@@ -288,19 +308,19 @@ export const HomeLandingPage: React.FC = () => {
             <div className="mt-14 grid grid-cols-2 gap-4 border-t border-stone-800/90 pt-8 sm:grid-cols-4">
               <div>
                 <div className="font-mono text-2xl font-bold tabular-nums text-amber-400 sm:text-3xl">5</div>
-                <div className="mt-1 text-xs text-stone-400">Cambodian Campaign Missions</div>
+                <div className="mt-1 text-xs text-stone-400">{t.home.statMissions}</div>
               </div>
               <div>
                 <div className="font-mono text-2xl font-bold tabular-nums text-amber-400 sm:text-3xl">5</div>
-                <div className="mt-1 text-xs text-stone-400">Upgradeable Combat Weapons</div>
+                <div className="mt-1 text-xs text-stone-400">{t.home.statWeapons}</div>
               </div>
               <div>
                 <div className="font-mono text-2xl font-bold tabular-nums text-amber-400 sm:text-3xl">5</div>
-                <div className="mt-1 text-xs text-stone-400">Multi-Phase Armored Bosses</div>
+                <div className="mt-1 text-xs text-stone-400">{t.home.statBosses}</div>
               </div>
               <div>
                 <div className="font-mono text-2xl font-bold tabular-nums text-amber-400 sm:text-3xl">60 FPS</div>
-                <div className="mt-1 text-xs text-stone-400">Desktop &amp; Mobile Landscape Engine</div>
+                <div className="mt-1 text-xs text-stone-400">{t.home.statEngine}</div>
               </div>
             </div>
           </div>
@@ -311,37 +331,34 @@ export const HomeLandingPage: React.FC = () => {
           <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12">
             <div className="flex flex-col justify-center lg:col-span-5">
               <div className="text-xs font-semibold tracking-wider text-amber-400">
-                01. Campaign Story
+                {t.home.storyEyebrow}
               </div>
               <h2
-                className="mt-2 font-display text-4xl font-bold tracking-tight text-stone-50 sm:text-5xl"
+                className={`mt-2 font-display text-3xl font-bold tracking-tight text-stone-50 sm:text-5xl ${
+                  locale === 'km' ? 'leading-snug' : ''
+                }`}
                 style={{ textWrap: 'balance' }}
               >
-                Reclaim the Jungle, River, and Ancient Temples
+                {t.home.storyTitle}
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-stone-300">
-                Mercenary armored divisions have occupied five strategic corridors across Cambodia,
-                caging villagers behind fortified checkpoints from the Cardamom canopy to the
-                sandstone galleries of Angkor.
+                {t.home.storyP1}
               </p>
               <p className="mt-3 text-sm leading-relaxed text-stone-400">
-                Armed with a woven red-and-white Krama and an upgradeable arsenal, you fight solo
-                through patrol squads, recon drones, and heavy siege engines. Every rescued villager
-                and cleared mission saves straight to your cloud profile and global leaderboard rank.
+                {t.home.storyP2}
               </p>
 
               <div className="mt-8 grid grid-cols-2 gap-6 border-t border-stone-800 pt-6">
                 <div>
-                  <div className="text-sm font-bold text-stone-100">Precision Combat</div>
+                  <div className="text-sm font-bold text-stone-100">{t.home.storyFeature1Title}</div>
                   <p className="mt-1 text-xs leading-relaxed text-stone-400">
-                    Walk, sprint, crouch-fire, coyote-time jumps, tactical reloads, and arcing hand
-                    grenades.
+                    {t.home.storyFeature1Desc}
                   </p>
                 </div>
                 <div>
-                  <div className="text-sm font-bold text-stone-100">Cloud Progression</div>
+                  <div className="text-sm font-bold text-stone-100">{t.home.storyFeature2Title}</div>
                   <p className="mt-1 text-xs leading-relaxed text-stone-400">
-                    Unlock weapons, level up barrels to Lv.5, and carry coins across desktop and phone.
+                    {t.home.storyFeature2Desc}
                   </p>
                 </div>
               </div>
@@ -355,10 +372,10 @@ export const HomeLandingPage: React.FC = () => {
                 className="h-full w-full object-cover"
               />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#09110d]/95 via-[#09110d]/40 to-transparent p-5">
-                <div className="flex items-center gap-2 text-xs text-stone-300">
-                  <span className="font-semibold text-amber-300">Handcrafted Stages</span>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-stone-300">
+                  <span className="font-semibold text-amber-300">{t.home.stagesHighlight}</span>
                   <span aria-hidden="true" className="text-stone-500">·</span>
-                  <span>Angkor Sandstone Ruins, Cardamom Jungle &amp; Mekong Twilight</span>
+                  <span>{t.home.stagesPlaces}</span>
                 </div>
               </div>
             </div>
@@ -371,67 +388,68 @@ export const HomeLandingPage: React.FC = () => {
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <div className="text-xs font-semibold tracking-wider text-amber-400">
-                  02. Campaign Operations
+                  {t.home.missionsEyebrow}
                 </div>
-                <h2 className="mt-2 font-display text-4xl font-bold tracking-tight text-stone-50 sm:text-5xl">
-                  Five Missions &amp; Mechanical Bosses
+                <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-stone-50 sm:text-5xl leading-snug">
+                  {t.home.missionsTitle}
                 </h2>
               </div>
               <p className="max-w-md text-sm text-stone-400">
-                Every sector culminates in a two-phase boss encounter with telegraphed barrages and
-                coin bounties.
+                {t.home.missionsDesc}
               </p>
             </div>
 
             <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {missions.map((mission) => (
-                <article
-                  key={mission.id}
-                  className="flex flex-col justify-between border border-stone-800 bg-[#111f18] p-5 transition-colors hover:border-amber-500/50"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 text-xs text-stone-400">
-                      <span className="font-mono font-bold text-amber-400">{mission.code}</span>
-                      <span>{mission.subtitle}</span>
+              {missions.map((mission) => {
+                const loc = getLocalizedMission(locale, mission.id, mission);
+                return (
+                  <article
+                    key={mission.id}
+                    className="flex flex-col justify-between border border-stone-800 bg-[#111f18] p-5 transition-colors hover:border-amber-500/50"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 text-xs text-stone-400">
+                        <span className="font-mono font-bold text-amber-400">{mission.code}</span>
+                        <span>{loc.subtitle}</span>
+                      </div>
+
+                      <h3 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-stone-100 leading-snug">
+                        {loc.name}
+                      </h3>
+
+                      <div className="my-4 flex h-36 items-center justify-center border border-stone-800/80 bg-[#0b1410] p-3">
+                        <img
+                          src={BOSS_ART_BY_MISSION[mission.id] || BOSS_ART_BY_MISSION[1]}
+                          alt={`${loc.bossName} boss artwork`}
+                          referrerPolicy="no-referrer"
+                          className="max-h-28 w-auto object-contain"
+                        />
+                      </div>
+
+                      <p className="text-xs leading-relaxed text-stone-300">
+                        {loc.description}
+                      </p>
                     </div>
 
-                    <h3 className="mt-2 font-display text-3xl font-bold text-stone-100">
-                      {mission.name}
-                    </h3>
-
-                    <div className="my-4 flex h-36 items-center justify-center border border-stone-800/80 bg-[#0b1410] p-3">
-                      <img
-                        src={BOSS_ART_BY_MISSION[mission.id] || BOSS_ART_BY_MISSION[1]}
-                        alt={`${mission.bossName} boss artwork`}
-                        referrerPolicy="no-referrer"
-                        className="max-h-28 w-auto object-contain"
-                      />
+                    <div className="mt-5 flex items-center justify-between border-t border-stone-800 pt-3.5 text-xs">
+                      <span className="text-red-300 font-semibold">{loc.bossName}</span>
+                      <span className="font-mono font-bold tabular-nums text-emerald-400">
+                        +{mission.rewardCoins} {t.common.coins}
+                      </span>
                     </div>
-
-                    <p className="text-xs leading-relaxed text-stone-300">
-                      {mission.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-stone-800 pt-3.5 text-xs">
-                    <span className="text-red-300 font-semibold">{mission.bossName}</span>
-                    <span className="font-mono font-bold tabular-nums text-emerald-400">
-                      +{mission.rewardCoins} Coins
-                    </span>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
 
               {/* Sixth Grid Tile: Direct Campaign Launch */}
               <div className="flex flex-col justify-between border border-amber-500/40 bg-[#15241b] p-6">
                 <div>
-                  <div className="text-xs font-semibold text-amber-400">Campaign Ready</div>
-                  <h3 className="mt-2 font-display text-3xl font-bold text-stone-50">
-                    Deploy to the Frontline
+                  <div className="text-xs font-semibold text-amber-400">{t.home.campaignReady}</div>
+                  <h3 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-stone-50 leading-snug">
+                    {t.home.deployTitle}
                   </h3>
                   <p className="mt-3 text-sm leading-relaxed text-stone-300">
-                    Create your warrior profile or sign in with Google to track cleared missions,
-                    rescue totals, and climb the live global rankings.
+                    {t.home.deployDesc}
                   </p>
                 </div>
                 <button
@@ -440,7 +458,7 @@ export const HomeLandingPage: React.FC = () => {
                   className="mt-6 inline-flex w-full items-center justify-center gap-2 bg-amber-500 px-5 py-3 font-display text-xl font-bold tracking-wider text-stone-950 hover:bg-amber-400 transition-colors cursor-pointer"
                 >
                   <Play className="h-4 w-4 fill-stone-950" />
-                  {user ? 'Open Game Play' : 'Sign In to Play'}
+                  {user ? t.home.openGamePlay : t.home.signInToPlay}
                 </button>
               </div>
             </div>
@@ -450,10 +468,10 @@ export const HomeLandingPage: React.FC = () => {
         {/* Character & Weapons Showcase */}
         <section id="arsenal" className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
           <div className="text-xs font-semibold tracking-wider text-amber-400">
-            03. Warrior &amp; Arsenal
+            {t.home.arsenalEyebrow}
           </div>
-          <h2 className="mt-2 font-display text-4xl font-bold tracking-tight text-stone-50 sm:text-5xl">
-            Customize Your Ranger and Loadout
+          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-stone-50 sm:text-5xl leading-snug">
+            {t.home.arsenalTitle}
           </h2>
 
           <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -471,28 +489,32 @@ export const HomeLandingPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <h3 className="font-display text-3xl font-bold text-stone-100">
-                    Khmer Special Ranger
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-stone-100 leading-snug">
+                    {t.home.rangerTitle}
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-stone-400">
-                    Four tactical uniforms with authentic woven Krama patterns, three headgear styles,
-                    and custom weapon finishes unlocked through combat coins.
+                    {t.home.rangerDesc}
                   </p>
                 </div>
               </div>
 
               <div className="mt-6 divide-y divide-stone-800/80 border-t border-stone-800">
-                {outfits.map((outfit) => (
-                  <div key={outfit.id} className="flex items-center justify-between gap-3 py-3">
-                    <div>
-                      <div className="text-sm font-semibold text-stone-100">{outfit.name}</div>
-                      <div className="text-xs text-stone-400">{outfit.description}</div>
+                {outfits.map((outfit) => {
+                  const locOutfit = getLocalizedOutfit(locale, outfit.id, outfit);
+                  return (
+                    <div key={outfit.id} className="flex items-center justify-between gap-3 py-3">
+                      <div>
+                        <div className="text-sm font-semibold text-stone-100">{locOutfit.name}</div>
+                        <div className="text-xs text-stone-400">{locOutfit.description}</div>
+                      </div>
+                      <span className="font-mono text-xs font-bold tabular-nums text-amber-400 whitespace-nowrap shrink-0">
+                        {outfit.unlockCost === 0
+                          ? t.home.starter
+                          : `${outfit.unlockCost} ${t.common.coinsShort}`}
+                      </span>
                     </div>
-                    <span className="font-mono text-xs font-bold tabular-nums text-amber-400 whitespace-nowrap shrink-0">
-                      {outfit.unlockCost === 0 ? 'Starter' : `${outfit.unlockCost} c`}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -502,6 +524,7 @@ export const HomeLandingPage: React.FC = () => {
                 <div className="flex flex-wrap gap-2" role="tablist" aria-label="Weapon showcase selector">
                   {WEAPON_ORDER.map((id) => {
                     const item = weapons[id];
+                    const itemLoc = getLocalizedWeapon(locale, id, item);
                     const active = activeWeaponTab === id;
                     return (
                       <button
@@ -516,7 +539,7 @@ export const HomeLandingPage: React.FC = () => {
                             : 'border-stone-700 bg-[#0b1410] text-stone-300 hover:border-amber-500/60'
                         }`}
                       >
-                        {item.shortName}
+                        {itemLoc.shortName}
                       </button>
                     );
                   })}
@@ -525,7 +548,7 @@ export const HomeLandingPage: React.FC = () => {
                 <div className="mt-6 flex h-52 items-center justify-center border border-stone-800 bg-[#0b130f] p-6">
                   <img
                     src={WEAPON_ART_BY_ID[selectedWeapon.id]}
-                    alt={`${selectedWeapon.name} weapon artwork`}
+                    alt={`${selectedWeaponLoc.name} weapon artwork`}
                     referrerPolicy="no-referrer"
                     className="max-h-40 max-w-full object-contain"
                   />
@@ -533,40 +556,40 @@ export const HomeLandingPage: React.FC = () => {
 
                 <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
                   <div>
-                    <h3 className="font-display text-3xl font-bold text-stone-100">
-                      {selectedWeapon.name}
+                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-stone-100 leading-snug">
+                      {selectedWeaponLoc.name}
                     </h3>
-                    <p className="text-xs text-stone-400">{selectedWeapon.role}</p>
+                    <p className="text-xs text-stone-400">{selectedWeaponLoc.role}</p>
                   </div>
                   <div className="font-mono text-sm font-bold tabular-nums text-amber-400">
                     {selectedWeapon.unlockCost === 0
-                      ? 'Standard Issue'
-                      : `Unlock · ${selectedWeapon.unlockCost} Coins`}
+                      ? t.home.standardIssue
+                      : `${t.home.unlock} · ${selectedWeapon.unlockCost} ${t.common.coins}`}
                   </div>
                 </div>
               </div>
 
               <div className="mt-6 grid grid-cols-2 gap-4 border-t border-stone-800 pt-5 sm:grid-cols-4">
                 <div>
-                  <div className="text-xs text-stone-400">Base Damage</div>
+                  <div className="text-xs text-stone-400">{t.home.baseDamage}</div>
                   <div className="mt-1 font-mono text-xl font-bold tabular-nums text-stone-100">
                     {selectedWeapon.damage}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-stone-400">Magazine</div>
+                  <div className="text-xs text-stone-400">{t.home.magazine}</div>
                   <div className="mt-1 font-mono text-xl font-bold tabular-nums text-stone-100">
                     {selectedWeapon.magSize}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-stone-400">Fire Rate</div>
+                  <div className="text-xs text-stone-400">{t.home.fireRate}</div>
                   <div className="mt-1 font-mono text-xl font-bold tabular-nums text-stone-100">
                     {Math.round(1000 / selectedWeapon.fireRateMs)}/s
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-stone-400">Reload</div>
+                  <div className="text-xs text-stone-400">{t.home.reload}</div>
                   <div className="mt-1 font-mono text-xl font-bold tabular-nums text-stone-100">
                     {(selectedWeapon.reloadMs / 1000).toFixed(1)}s
                   </div>
@@ -580,56 +603,50 @@ export const HomeLandingPage: React.FC = () => {
         <section id="features" className="border-t border-stone-800/80 bg-[#0d1712] py-20">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="text-xs font-semibold tracking-wider text-amber-400">
-              04. Platform Capabilities
+              {t.home.featuresEyebrow}
             </div>
-            <h2 className="mt-2 font-display text-4xl font-bold tracking-tight text-stone-50 sm:text-5xl">
-              Built for Fast Sessions Anywhere
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-stone-50 sm:text-5xl leading-snug">
+              {t.home.featuresTitle}
             </h2>
 
             <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-12">
               <div className="border border-stone-800 bg-[#111f18] p-6 md:col-span-7">
                 <Crosshair className="h-6 w-6 text-amber-400" />
-                <h3 className="mt-4 font-display text-2xl font-bold text-stone-100">
-                  Responsive Run-and-Gun Combat Engine
+                <h3 className="mt-4 font-display text-2xl font-bold text-stone-100 leading-snug">
+                  {t.home.feature1Title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-stone-300">
-                  Full sprite animations for walking, sprinting, crouching, aiming, recoil, jumping,
-                  grenade throws, and explosions—tuned with hitstop, screen trauma, and custom Web
-                  Audio combat effects.
+                  {t.home.feature1Desc}
                 </p>
               </div>
 
               <div className="border border-stone-800 bg-[#111f18] p-6 md:col-span-5">
                 <Smartphone className="h-6 w-6 text-amber-400" />
-                <h3 className="mt-4 font-display text-2xl font-bold text-stone-100">
-                  Auto-Landscape Mobile Controls
+                <h3 className="mt-4 font-display text-2xl font-bold text-stone-100 leading-snug">
+                  {t.home.feature2Title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-stone-300">
-                  Play smoothly on phones and tablets with automatic landscape orientation, a
-                  multitouch virtual joystick, quick weapon icon switching, and ergonomic action
-                  buttons.
+                  {t.home.feature2Desc}
                 </p>
               </div>
 
               <div className="border border-stone-800 bg-[#111f18] p-6 md:col-span-5">
                 <Trophy className="h-6 w-6 text-amber-400" />
-                <h3 className="mt-4 font-display text-2xl font-bold text-stone-100">
-                  Global Leaderboards &amp; Cloud Sync
+                <h3 className="mt-4 font-display text-2xl font-bold text-stone-100 leading-snug">
+                  {t.home.feature3Title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-stone-300">
-                  Every cleared mission records your score, kills, clear time, and coin rewards in
-                  real time so you never lose your upgrades between devices.
+                  {t.home.feature3Desc}
                 </p>
               </div>
 
               <div className="border border-stone-800 bg-[#111f18] p-6 md:col-span-7">
                 <Shield className="h-6 w-6 text-amber-400" />
-                <h3 className="mt-4 font-display text-2xl font-bold text-stone-100">
-                  Secure Accounts &amp; Live Operations
+                <h3 className="mt-4 font-display text-2xl font-bold text-stone-100 leading-snug">
+                  {t.home.feature4Title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-stone-300">
-                  Sign in with Google or Email &amp; Password with protected player profiles, live
-                  campaign balancing, and verified anti-tamper score tracking.
+                  {t.home.feature4Desc}
                 </p>
               </div>
             </div>
@@ -642,22 +659,22 @@ export const HomeLandingPage: React.FC = () => {
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-5 py-10 sm:flex-row sm:items-center sm:px-8">
           <div>
             <div className="font-display text-xl font-bold tracking-wider text-amber-400">
-              KHMER WARRIOR
+              {t.common.brandTitle}
             </div>
             <p className="mt-1 text-xs text-stone-400">
-              Original Cambodian-inspired 2D action game platform.
+              {t.home.footerTagline}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-6 text-xs text-stone-400">
             <Link href="/home" className="hover:text-amber-300 transition-colors">
-              Home
+              {t.common.home}
             </Link>
             <Link href="/login" className="hover:text-amber-300 transition-colors">
-              Player Login
+              {t.nav.playerLogin}
             </Link>
             <Link href="/game-play" className="hover:text-amber-300 transition-colors">
-              Play Game
+              {t.nav.playGame}
             </Link>
             <a
               href="https://youtube.com"

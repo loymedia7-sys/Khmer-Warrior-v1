@@ -46,6 +46,7 @@ import { OfflineIndicator } from './PWAInstallButton';
 import { SettingsModal } from './SettingsModal';
 import { PauseModal, RunOutcomeModal } from './StatusModals';
 import { TitleScreen } from './TitleScreen';
+import { useLanguage } from './LanguageProvider';
 
 type ActiveModal = 'none' | 'missions' | 'armory' | 'leaderboard' | 'settings' | 'admin';
 
@@ -90,6 +91,7 @@ export const KhmerWarriorApp: React.FC = () => {
     setProgressLocal,
     signOutUser,
   } = useAuth();
+  const { t } = useLanguage();
 
   const engineRef = useRef<KhmerGameEngine | null>(null);
   const [gameState, setGameState] = useState<GameState>('title');
@@ -443,9 +445,9 @@ export const KhmerWarriorApp: React.FC = () => {
     try {
       await signInWithGoogle();
     } catch {
-      setAuthNotice('Sign-in was canceled or blocked by popup settings.');
+      setAuthNotice(t.hud.signInCanceledNotice);
     }
-  }, []);
+  }, [t.hud.signInCanceledNotice]);
 
   const handleSignOut = useCallback(async () => {
     await signOutUser();
@@ -631,7 +633,7 @@ export const KhmerWarriorApp: React.FC = () => {
           {/* Suspended or Auth notice */}
           {banned && (
             <div className="absolute bottom-4 right-4 z-50 border border-red-500 bg-[#1a0d0e] px-4 py-2 text-xs text-red-200 shadow-lg">
-              Account restricted — leaderboard submissions disabled.
+              {t.hud.bannedNotice}
             </div>
           )}
           {authNotice && !banned && (
