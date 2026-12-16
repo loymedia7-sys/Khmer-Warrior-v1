@@ -7,7 +7,7 @@
 4. **Live Player Heartbeat Integrity (`live_players/{userId}`)**: Players can write only their own live presence document with `lastSeenAt == request.time` and valid mission/score/device fields. Only Admins can list all live players.
 5. **Immutable Telemetry & Audit Logs (`game_sessions`, `score_records`, `coin_transactions`, `login_history`, `admin_logs`)**: Transactions, login history, and admin audit logs are append-only (`actorUid == request.auth.uid`, `createdAt == request.time`). Players cannot grant themselves `admin_grant` / `admin_deduct` coin transactions. `admin_logs` cannot be modified or deleted by anyone.
 6. **Public Catalog & Leaderboard Integrity (`leaderboard`, `missions`, `weapons`, `outfits`, `game_config`, `announcements`)**: Public lists evaluate `resource.data` directly (`isPublic == true`, `active == true`). Mission/weapon/outfit catalog edits and leaderboard moderation are strictly verified Admin operations.
-7. **Admin Privilege Verification (`admin_users/{adminUid}`, `admins/{adminUid}`)**: Admin operations require `request.auth.token.email_verified == true` and either the bootstrapped super admin email (`loymedia7@gmail.com`) or a trusted record in `admin_users` / `admins`. Only a verified Super Admin can add, edit, or revoke administrator accounts.
+7. **Strict Single-Admin Verification (`loymedia7@gmail.com` Only)**: Admin and Super Admin operations require `request.auth.token.email_verified == true` and `request.auth.token.email.lower() == 'loymedia7@gmail.com'`. No other signed-in user or email address can receive admin access, and creating or updating delegated records in `admin_users` / `admins` is strictly denied (`allow create, update: if false`).
 
 ## 2. The "Dirty Dozen" Adversarial Payloads (All Must Fail with PERMISSION_DENIED)
 1. **Self-Admin Escalation on Create**: Creating `/users/{uid}` with `{ role: "admin", status: "active", suspended: false, ... }`.
@@ -20,5 +20,5 @@
 8. **Leaderboard & Session Impersonation**: User A creating `/leaderboard/{id}` or `/game_sessions/{id}` with `uid: "userB"`.
 9. **Coin Manipulation**: Non-admin creating `/coin_transactions/{id}` with `type: "admin_grant"`.
 10. **Unbounded Array / Value Poisoning**: Updating `/player_profiles/{uid}` with `unlockedWeapons` of size 20 or `username` of 500 chars.
-11. **Regular Admin Super-Admin Escalation**: A non-super-admin writing `/admin_users/{uid}` to promote themselves to `super_admin`.
-12. **Audit Log Tampering**: Even an Admin attempting to update or delete `/admin_logs/{logId}`.
+11. **Non-Authorized Email Admin Access & Delegated Admin Creation**: Any verified account whose email is not `loymedia7@gmail.com` attempting admin operations, or any request attempting to create/update `/admin_users/{uid}` or `/admins/{uid}`.
+12. **Audit Log Tampering**: Even the Admin attempting to update or delete `/admin_logs/{logId}`.

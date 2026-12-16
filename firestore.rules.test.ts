@@ -19,8 +19,10 @@ test('Dirty Dozen security gates exist in production firestore.rules', () => {
   assert.match(rulesContent, /incoming\(\)\.status == 'active'/);
   assert.match(rulesContent, /incoming\(\)\.suspended == false/);
 
-  // 4. Verified email required for admin email bootstrap (blocks Email Spoofing)
-  assert.match(rulesContent, /function isBootstrappedSuperAdmin\(\)[\s\S]*isVerified\(\) && request\.auth\.token\.email == 'loymedia7@gmail\.com'/);
+  // 4. Verified email required & exclusive single-admin lock (loymedia7@gmail.com only)
+  assert.match(rulesContent, /function isBootstrappedSuperAdmin\(\)[\s\S]*isVerified\(\)[\s\S]*request\.auth\.token\.email\.lower\(\) == 'loymedia7@gmail\.com'/);
+  assert.match(rulesContent, /function isAdmin\(\)\s*\{\s*return isBootstrappedSuperAdmin\(\);\s*\}/);
+  assert.match(rulesContent, /function isSuperAdmin\(\)\s*\{\s*return isBootstrappedSuperAdmin\(\);\s*\}/);
   assert.match(rulesContent, /request\.auth\.token\.email_verified == true/);
 
   // 5. Validation blueprints called on every core collection
@@ -38,7 +40,6 @@ test('Dirty Dozen security gates exist in production firestore.rules', () => {
   assert.match(rulesContent, /isValidOutfitConfig\(incoming\(\)\)/);
   assert.match(rulesContent, /isValidGameConfig\(incoming\(\)\)/);
   assert.match(rulesContent, /isValidAnnouncement\(incoming\(\)\)/);
-  assert.match(rulesContent, /isValidAdminUser\(incoming\(\), adminUid\)/);
   assert.match(rulesContent, /isValidAdminLog\(incoming\(\)\)/);
 
   // 6. Strict path ID hardening & server timestamp enforcement
@@ -51,9 +52,10 @@ test('Dirty Dozen security gates exist in production firestore.rules', () => {
   assert.match(rulesContent, /allow list: if resource\.data\.isPublic == true \|\| isAdmin\(\);/);
   assert.match(rulesContent, /allow list: if resource\.data\.active == true \|\| isAdmin\(\);/);
 
-  // 8. Coin manipulation prevention & Super Admin RBAC & immutable audit logs
+  // 8. Coin manipulation prevention, locked delegated admin collections & immutable audit logs
   assert.match(rulesContent, /incoming\(\)\.type in \['mission_reward', 'pickup', 'armory_purchase', 'initial_bonus', 'progress_reset'\]/);
-  assert.match(rulesContent, /match \/admin_users\/\{adminUid\}[\s\S]*allow create: if isSuperAdmin\(\)/);
+  assert.match(rulesContent, /match \/admin_users\/\{adminUid\}[\s\S]*allow create, update: if false;/);
+  assert.match(rulesContent, /match \/admins\/\{adminUid\}[\s\S]*allow create, update: if false;/);
   assert.match(rulesContent, /match \/admin_logs\/\{logId\}[\s\S]*allow update, delete: if false;/);
 
   // 9. Action-based affectedKeys().hasOnly() on updates

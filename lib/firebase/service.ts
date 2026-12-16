@@ -55,7 +55,12 @@ import {
   detectDeviceType,
   resolveAccountStatus,
 } from '../platform/analytics';
-import { auth, BOOTSTRAPPED_ADMIN_EMAIL, db } from './firebase';
+import {
+  AdminAccessInfo,
+  AUTHORIZED_ADMIN_EMAIL,
+  evaluateAdminAccess,
+} from '../platform/adminAccess';
+import { auth, db } from './firebase';
 import { handleFirestoreError, OperationType } from './firestoreErrors';
 
 const LOCAL_STORAGE_KEY = 'khmer_warrior_progress_v1';
@@ -159,43 +164,14 @@ export function saveLocalProgress(progress: PlayerProgressData): void {
   }
 }
 
-export interface AdminAccessInfo {
-  isAdmin: boolean;
-  isSuperAdmin: boolean;
-  role: UserRole;
-}
+export type { AdminAccessInfo };
 
 export async function checkAdminAccess(user: User | null): Promise<AdminAccessInfo> {
-  if (!user) return { isAdmin: false, isSuperAdmin: false, role: 'player' };
-  if (user.emailVerified && user.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()) {
-    return { isAdmin: true, isSuperAdmin: true, role: 'super_admin' };
-  }
-  if (!user.emailVerified) {
-    return { isAdmin: false, isSuperAdmin: false, role: 'player' };
-  }
-  try {
-    const adminUserSnap = await getDoc(doc(db, 'admin_users', user.uid));
-    if (adminUserSnap.exists()) {
-      const role = (adminUserSnap.data().role as AdminRole) || 'admin';
-      return {
-        isAdmin: true,
-        isSuperAdmin: role === 'super_admin',
-        role,
-      };
-    }
-    const legacySnap = await getDoc(doc(db, 'admins', user.uid));
-    if (legacySnap.exists()) {
-      return { isAdmin: true, isSuperAdmin: false, role: 'admin' };
-    }
-  } catch {
-    return { isAdmin: false, isSuperAdmin: false, role: 'player' };
-  }
-  return { isAdmin: false, isSuperAdmin: false, role: 'player' };
+  return evaluateAdminAccess(user);
 }
 
 export async function checkIsAdmin(user: User | null): Promise<boolean> {
-  const access = await checkAdminAccess(user);
-  return access.isAdmin;
+  return evaluateAdminAccess(user).isAdmin;
 }
 
 export interface EnsurePlayerResult {
@@ -1437,31 +1413,10 @@ export async function submitPlayerReport(params: {
 }
 
 export async function superAdminUpsertAdmin(
-  actor: User,
-  target: { uid: string; email: string; username: string; role: AdminRole }
+  _actor: User,
+  _target: { uid: string; email: string; username: string; role: AdminRole }
 ): Promise<void> {
-  const cleanUid = sanitizeString(target.uid, 128, '');
-  if (!cleanUid) throw new Error('Target UID is required');
-  await setDoc(doc(db, 'admin_users', cleanUid), {
-    uid: cleanUid,
-    email: sanitizeString(target.email, 160, 'admin@example.com'),
-    username: sanitizeString(target.username, 60, 'Admin'),
-    role: target.role,
-    grantedBy: actor.uid,
-    grantedAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-  await setDoc(doc(db, 'admins', cleanUid), {
-    uid: cleanUid,
-    grantedAt: serverTimestamp(),
-  });
-  await writeAdminLog(
-    actor,
-    'upsert_admin',
-    cleanUid,
-    target.username,
-    `Granted ${target.role} privileges to ${target.email}`
-  );
+  throw new Error(`Admin access is locked exclusively to ${AUTHORIZED_ADMIN_EMAIL}.`);
 }
 
 export async function superAdminRevokeAdmin(

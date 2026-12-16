@@ -1,10 +1,9 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth, logOut } from '@/lib/firebase/firebase';
 import {
-  checkAdminAccess,
   DEFAULT_PLAYER_PROGRESS,
   ensurePlatformPlayerRecords,
   loadLocalProgress,
@@ -17,6 +16,7 @@ import {
   UserAccountRecord,
   UserRole,
 } from '@/lib/game/types';
+import { evaluateAdminAccess } from '@/lib/platform/adminAccess';
 
 interface AuthContextValue {
   authReady: boolean;
@@ -46,20 +46,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [account, setAccount] = useState<UserAccountRecord | null>(null);
   const [progress, setProgress] = useState<PlayerProgressData>(() => DEFAULT_PLAYER_PROGRESS);
   const [stats, setStats] = useState<PlayerStatsRecord | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
-  const [role, setRole] = useState<UserRole>('player');
   const [banned, setBanned] = useState(false);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const hydrationIdRef = useRef(0);
+
+  // Strictly derived synchronously from the active Firebase Auth user so
+  // ONLY verified loymedia7@gmail.com can ever have admin access, with zero stale state.
+  const adminAccess = useMemo(() => evaluateAdminAccess(user), [user]);
 
   const hydrateUser = useCallback(async (nextUser: User | null) => {
+    const reqId = ++hydrationIdRef.current;
+
     if (!nextUser) {
       setAccount(null);
       setStats(null);
-      setIsAdmin(false);
-      setIsSuperAdmin(false);
-      setRole('player');
       setBanned(false);
       setNeedsOnboarding(false);
       setSyncError(null);
@@ -69,25 +70,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     setProfileReady(false);
+    setAccount(null);
+    setStats(null);
+    setBanned(false);
+    setNeedsOnboarding(false);
+    setSyncError(null);
+
     try {
       const local = loadLocalProgress();
-      const [adminAccess, result] = await Promise.all([
-        checkAdminAccess(nextUser),
-        ensurePlatformPlayerRecords(nextUser, { localFallback: local }),
-      ]);
+      const result = await ensurePlatformPlayerRecords(nextUser, { localFallback: local });
+      if (hydrationIdRef.current !== reqId) return;
       setAccount(result.account);
       setProgress(result.progress);
       setStats(result.stats);
       setBanned(result.suspended);
       setNeedsOnboarding(result.needsOnboarding);
-      setIsAdmin(adminAccess.isAdmin);
-      setIsSuperAdmin(adminAccess.isSuperAdmin);
-      setRole(adminAccess.role);
       setSyncError(null);
     } catch {
+      if (hydrationIdRef.current !== reqId) return;
       setSyncError('Cloud sync paused — check connection and retry.');
     } finally {
-      setProfileReady(true);
+      if (hydrationIdRef.current === reqId) {
+        setProfileReady(true);
+      }
     }
   }, []);
 
@@ -138,9 +143,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         account,
         progress,
         stats,
-        isAdmin,
-        isSuperAdmin,
-        role,
+        isAdmin: adminAccess.isAdmin,
+        isSuperAdmin: adminAccess.isSuperAdmin,
+        role: adminAccess.role,
         banned,
         needsOnboarding,
         syncError,

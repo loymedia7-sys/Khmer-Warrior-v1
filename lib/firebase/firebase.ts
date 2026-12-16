@@ -16,6 +16,7 @@ import {
 } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { AUTHORIZED_ADMIN_EMAIL } from '../platform/adminAccess';
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
@@ -24,7 +25,7 @@ export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'loymedia7@gmail.com';
+export const BOOTSTRAPPED_ADMIN_EMAIL = AUTHORIZED_ADMIN_EMAIL;
 
 async function testConnection(): Promise<void> {
   try {

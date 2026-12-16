@@ -37,6 +37,7 @@ import {
   subscribeLivePlayers,
 } from '@/lib/firebase/service';
 import { LivePlayerRecord } from '@/lib/game/types';
+import { AUTHORIZED_ADMIN_EMAIL, isAuthorizedAdminEmail } from '@/lib/platform/adminAccess';
 import { isPlayerOnline } from '@/lib/platform/analytics';
 
 type AdminSection =
@@ -103,9 +104,13 @@ export default function AdminDashboardPage() {
     }
   }, []);
 
-  // Load admin dataset & subscribe to real-time live_players only for verified admins
+  const hasAdminAccess = Boolean(
+    user && isAdmin && isAuthorizedAdminEmail(user.email, user.emailVerified)
+  );
+
+  // Load admin dataset & subscribe to real-time live_players only for verified authorized admin
   useEffect(() => {
-    if (!authReady || !profileReady || !user || !isAdmin) return;
+    if (!authReady || !profileReady || !hasAdminAccess) return;
     let active = true;
     Promise.resolve().then(() => {
       if (active) loadBundle();
@@ -122,7 +127,7 @@ export default function AdminDashboardPage() {
       unsub();
       window.clearInterval(timer);
     };
-  }, [authReady, profileReady, user, isAdmin, loadBundle]);
+  }, [authReady, profileReady, hasAdminAccess, loadBundle]);
 
   const handleLogout = async () => {
     await signOutUser();
@@ -175,8 +180,10 @@ export default function AdminDashboardPage() {
     );
   }
 
-  // Authenticated non-admin gate
-  if (!isAdmin) {
+  // Authenticated non-admin gate (blocks every email other than verified loymedia7@gmail.com)
+  if (!hasAdminAccess) {
+    const isUnverifiedOwnerEmail =
+      user.email?.trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL && !user.emailVerified;
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center bg-[#080510] px-6 text-center text-stone-100">
         <div className="max-w-md border border-red-500/60 bg-[#140b18] p-8 shadow-2xl">
@@ -187,9 +194,19 @@ export default function AdminDashboardPage() {
             ACCESS RESTRICTED
           </h1>
           <p className="mt-2 text-xs text-stone-300 leading-relaxed">
-            Signed in as <strong className="text-stone-100">{user.email}</strong>. This command
-            console is restricted to verified administrators enforced by Cloud Firestore security
-            rules.
+            {isUnverifiedOwnerEmail ? (
+              <>
+                Signed in as <strong className="text-stone-100">{user.email}</strong>, but your
+                email is not verified yet. Sign in with Google or verify your email link to unlock
+                Admin Command Access.
+              </>
+            ) : (
+              <>
+                Signed in as <strong className="text-stone-100">{user.email}</strong>. Standard
+                player accounts do not have admin access. This command console is restricted
+                exclusively to the authorized administrator account.
+              </>
+            )}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link

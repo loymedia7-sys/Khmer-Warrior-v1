@@ -613,7 +613,7 @@ export const KhmerWarriorApp: React.FC = () => {
             />
           )}
 
-          {activeModal === 'admin' && (
+          {activeModal === 'admin' && isAdmin && (
             <AdminModal
               user={user}
               isAdmin={isAdmin}

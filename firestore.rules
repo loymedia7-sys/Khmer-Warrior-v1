@@ -33,24 +33,17 @@ service cloud.firestore {
     }
 
     function isBootstrappedSuperAdmin() {
-      return isVerified() && request.auth.token.email == 'loymedia7@gmail.com';
+      return isVerified()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'loymedia7@gmail.com';
     }
 
     function isAdmin() {
-      return isBootstrappedSuperAdmin() || (
-        isVerified() && (
-          exists(/databases/$(database)/documents/admin_users/$(request.auth.uid)) ||
-          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-        )
-      );
+      return isBootstrappedSuperAdmin();
     }
 
     function isSuperAdmin() {
-      return isBootstrappedSuperAdmin() || (
-        isVerified() &&
-        exists(/databases/$(database)/documents/admin_users/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/admin_users/$(request.auth.uid)).data.role == 'super_admin'
-      );
+      return isBootstrappedSuperAdmin();
     }
 
     function isNotSuspended() {
@@ -445,25 +438,6 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    function isValidAdminUser(data, adminUid) {
-      return data.keys().hasAll(['uid', 'email', 'username', 'role', 'grantedBy', 'grantedAt', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'email', 'username', 'role', 'grantedBy', 'grantedAt', 'updatedAt'])
-        && data.uid is string && data.uid == adminUid && isValidId(data.uid)
-        && data.email is string && data.email.size() >= 1 && data.email.size() <= 160
-        && data.username is string && data.username.size() >= 1 && data.username.size() <= 60
-        && data.role in ['super_admin', 'admin']
-        && data.grantedBy is string && isValidId(data.grantedBy)
-        && data.grantedAt is timestamp
-        && data.updatedAt is timestamp;
-    }
-
-    function isValidAdminRecord(data, adminUid) {
-      return data.keys().hasAll(['uid', 'grantedAt'])
-        && data.keys().hasOnly(['uid', 'grantedAt'])
-        && data.uid is string && data.uid == adminUid && isValidId(data.uid)
-        && data.grantedAt is timestamp;
-    }
-
     function isValidAdminLog(data) {
       return data.keys().hasAll(['actorUid', 'actorEmail', 'action', 'targetUid', 'targetLabel', 'details', 'createdAt'])
         && data.keys().hasOnly(['actorUid', 'actorEmail', 'action', 'targetUid', 'targetLabel', 'details', 'createdAt'])
@@ -809,40 +783,19 @@ service cloud.firestore {
       allow delete: if isValidId(announcementId) && isAdmin();
     }
 
-    // --- Collection: admin_users (Super Admin Only Management) ---
+    // --- Collection: admin_users (Single-Admin Lock: Cleanup Read/Delete Only by loymedia7@gmail.com) ---
     match /admin_users/{adminUid} {
-      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
-      allow list: if isAdmin();
-      allow create: if isSuperAdmin()
-        && isValidId(adminUid)
-        && isValidAdminUser(incoming(), adminUid)
-        && incoming().grantedBy == request.auth.uid
-        && incoming().grantedAt == request.time
-        && incoming().updatedAt == request.time;
-      allow update: if isSuperAdmin()
-        && isValidId(adminUid)
-        && isValidAdminUser(incoming(), adminUid)
-        && incoming().uid == existing().uid
-        && incoming().grantedAt == existing().grantedAt
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'username', 'role', 'updatedAt']);
+      allow get: if isValidId(adminUid) && isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create, update: if false;
       allow delete: if isValidId(adminUid) && isSuperAdmin();
     }
 
-    // --- Collection: admins (Legacy Trusted Role Lookup, Super Admin Only Writes) ---
+    // --- Collection: admins (Legacy Collection Locked: Cleanup Read/Delete Only by loymedia7@gmail.com) ---
     match /admins/{adminUid} {
-      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
-      allow list: if isAdmin();
-      allow create: if isSuperAdmin()
-        && isValidId(adminUid)
-        && isValidAdminRecord(incoming(), adminUid)
-        && incoming().grantedAt == request.time;
-      allow update: if isSuperAdmin()
-        && isValidId(adminUid)
-        && isValidAdminRecord(incoming(), adminUid)
-        && incoming().uid == existing().uid
-        && incoming().grantedAt == existing().grantedAt
-        && incoming().diff(existing()).affectedKeys().hasOnly([]);
+      allow get: if isValidId(adminUid) && isSuperAdmin();
+      allow list: if isSuperAdmin();
+      allow create, update: if false;
       allow delete: if isValidId(adminUid) && isSuperAdmin();
     }
 
